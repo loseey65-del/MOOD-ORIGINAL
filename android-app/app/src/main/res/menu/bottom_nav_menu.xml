@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_store"
+        android:icon="@drawable/ic_store"
+        android:title="المعرض" />
+    <item
+        android:id="@+id/nav_custom"
+        android:icon="@drawable/ic_wand"
+        android:title="عطر خاص" />
+    <item
+        android:id="@+id/nav_bag"
+        android:icon="@drawable/ic_bag"
+        android:title="الحقيبة" />
+    <item
+        android:id="@+id/nav_brand"
+        android:icon="@drawable/ic_crown"
+        android:title="الدار" />
+</menu>

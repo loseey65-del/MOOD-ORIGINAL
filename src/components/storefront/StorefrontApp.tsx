@@ -373,37 +373,29 @@ export function StorefrontApp({
         <div className="pointer-events-none absolute -bottom-32 -left-24 w-96 h-96 rounded-full bg-velvet/30 blur-3xl" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-16 lg:py-22 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center relative z-10">
-          {/* Hero Showcase Visual (shown cleanly at top on mobile too) */}
+          {/* Hero Showcase Visual */}
           <div className="lg:col-span-5 lg:order-2 flex justify-center">
-            <div className="relative w-full max-w-[270px] sm:max-w-sm rounded-3xl bg-gradient-to-b from-charcoal via-espresso to-charcoal border border-gold/40 p-3.5 sm:p-6 shadow-2xl">
-              <div className="flex items-center justify-between text-[10px] sm:text-xs text-goldLight/90 mb-2.5 sm:mb-4">
-                <span className="font-display tracking-widest uppercase">
-                  {settings.brandName}
-                </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-velvet/85 text-ivory border border-gold/35 font-semibold">
-                  {settings.heroCardBadge}
-                </span>
-              </div>
-
-              <div className="relative aspect-[4/4.6] sm:aspect-[3/4] w-full rounded-2xl overflow-hidden border border-gold/25 bg-espresso">
+            <div className="relative w-full max-w-[290px] sm:max-w-sm rounded-3xl bg-charcoal/90 border border-gold/35 p-3 sm:p-4 shadow-2xl">
+              <div className="relative aspect-[4/4.5] sm:aspect-[3/4] w-full rounded-2xl overflow-hidden bg-espresso">
                 <img
                   src={settings.heroImageUrl || '/images/hero-noir.jpg'}
                   alt={settings.brandName}
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-espresso/85 via-transparent to-transparent" />
-                <div className="absolute bottom-3 right-3 left-3 flex items-end justify-between gap-2">
-                  <div>
-                    <h2 className="font-editorial text-xl sm:text-2xl text-ivory font-bold">
-                      {settings.heroCardTitle}
-                    </h2>
-                    <p className="text-[11px] sm:text-xs text-ivory/80">
-                      {settings.heroCardSubtitle}
-                    </p>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-full bg-gold text-espresso text-[11px] font-extrabold shrink-0">
-                    30 / 50 مل
-                  </span>
+                <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-espresso/85 backdrop-blur border border-gold/40 text-goldLight text-[10px] font-bold">
+                  {settings.heroCardBadge}
+                </span>
+                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-gold text-espresso text-[10px] font-extrabold">
+                  30 / 50 مل
+                </span>
+                <div className="absolute bottom-3 right-3 left-3">
+                  <h2 className="font-editorial text-xl sm:text-2xl text-ivory font-bold leading-tight">
+                    {settings.heroCardTitle}
+                  </h2>
+                  <p className="text-[11px] text-ivory/80 mt-0.5 truncate">
+                    {settings.heroCardSubtitle}
+                  </p>
                 </div>
               </div>
             </div>
@@ -424,11 +416,6 @@ export function StorefrontApp({
               {settings.heroSubtitle}
             </p>
 
-            {/* Clean Inline Specs */}
-            <p className="text-xs sm:text-sm text-goldLight/90 font-semibold">
-              أحجام 30 مل و 50 مل • تغليف مخملي فاخر • شحن لجميع المحافظات
-            </p>
-
             <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3.5 pt-1">
               <a
                 href="#collection"
@@ -446,16 +433,6 @@ export function StorefrontApp({
                   <span>اطلب عطرك الخاص</span>
                 </a>
               )}
-
-              <a
-                href={whatsappDirectUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-3 sm:py-3.5 rounded-full border border-gold/45 bg-charcoal/80 text-ivory font-semibold text-xs sm:text-base hover:border-gold hover:text-goldLight transition"
-              >
-                <MessageCircle className="w-4 h-4 text-goldLight" />
-                <span>{settings.heroSecondaryCta}</span>
-              </a>
 
               {!isAndroidApp && settings.appEnabled && (
                 <button
@@ -1079,17 +1056,61 @@ export function StorefrontApp({
         </div>
       </footer>
 
-      {/* Floating WhatsApp Button */}
+      {/* Desktop Floating WhatsApp Button (hidden on mobile to avoid covering CTAs) */}
       <a
         href={whatsappDirectUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="fixed bottom-5 left-5 z-40 w-13 h-13 rounded-full bg-[#1B7A43] text-white shadow-2xl flex items-center justify-center hover:scale-105 transition border-2 border-ivory"
+        className="hidden sm:flex fixed bottom-5 left-5 z-40 w-13 h-13 rounded-full bg-[#1B7A43] text-white shadow-2xl items-center justify-center hover:scale-105 transition border-2 border-ivory"
         aria-label="تواصل عبر واتساب"
         title="تواصل عبر واتساب"
       >
         <MessageCircle className="w-6 h-6" />
       </a>
+
+      {/* Mobile Luxury Bottom Navigation Bar */}
+      <nav
+        className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-espresso/95 backdrop-blur-md border-t border-gold/30 px-2 py-2 grid grid-cols-4 gap-1 text-[11px] font-bold text-ivory/80"
+        aria-label="التنقل السريع"
+      >
+        <a
+          href="#collection"
+          className="flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl hover:text-goldLight"
+        >
+          <Sparkles className="w-4 h-4 text-gold" />
+          <span>العطور</span>
+        </a>
+        <a
+          href="#custom-scent"
+          className="flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl hover:text-goldLight"
+        >
+          <Wand2 className="w-4 h-4 text-gold" />
+          <span>عطر خاص</span>
+        </a>
+        <button
+          type="button"
+          onClick={() => setCartOpen(true)}
+          className="relative flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl hover:text-goldLight cursor-pointer"
+        >
+          <ShoppingBag className="w-4 h-4 text-gold" />
+          <span>الحقيبة</span>
+          {totalBagCount > 0 && (
+            <span className="absolute top-0 left-3 min-w-4 h-4 px-1 rounded-full bg-gold text-espresso text-[10px] font-extrabold flex items-center justify-center">
+              {totalBagCount}
+            </span>
+          )}
+        </button>
+        <a
+          href={whatsappDirectUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-emerald-300"
+        >
+          <MessageCircle className="w-4 h-4" />
+          <span>واتساب</span>
+        </a>
+      </nav>
+      <div className="sm:hidden h-16 bg-espresso" />
 
       {/* Toast Notification */}
       {toast && (

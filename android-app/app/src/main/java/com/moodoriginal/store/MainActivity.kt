@@ -1,33 +1,34 @@
 package com.moodoriginal.store
 
-import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.LayoutInflater
 import android.view.View
-import android.webkit.JavascriptInterface
-import android.webkit.WebChromeClient
-import android.webkit.WebResourceRequest
-import android.webkit.WebSettings
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import android.widget.FrameLayout
+import android.widget.CheckBox
+import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.RadioButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
-import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-import org.json.JSONObject
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
@@ -36,32 +37,51 @@ import kotlin.concurrent.thread
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var rootContainer: FrameLayout
-    private lateinit var webView: WebView
-    private lateinit var swipeRefresh: SwipeRefreshLayout
-    private lateinit var splashOverlay: LinearLayout
+    private var siteSettings: SiteSettings? = null
+    private var allPerfumes: List<Perfume> = emptyList()
+    private val cart = mutableListOf<CartItem>()
+    private var activeMood = "الكل"
+    private var searchQuery = ""
+    private var latestRelease: AppReleaseInfo? = null
     private var pendingApkFile: File? = null
 
-    inner class AndroidBridge {
-        @JavascriptInterface
-        fun downloadAndInstallUpdate(apkUrl: String) {
-            runOnUiThread {
-                startInAppApkDownload(apkUrl)
-            }
-        }
+    private lateinit var splashOverlay: LinearLayout
+    private lateinit var bottomNav: BottomNavigationView
+    private lateinit var screenStore: View
+    private lateinit var screenCustom: View
+    private lateinit var screenBag: View
+    private lateinit var screenBrand: View
 
-        @JavascriptInterface
-        fun getVersionCode(): Int = BuildConfig.VERSION_CODE
+    private lateinit var tvTopBrand: TextView
+    private lateinit var tvTopTagline: TextView
+    private lateinit var tvTopBagBtn: TextView
+    private lateinit var btnTopUpdatePill: TextView
 
-        @JavascriptInterface
-        fun getVersionName(): String = BuildConfig.VERSION_NAME
-    }
+    private lateinit var ivHeroBanner: ImageView
+    private lateinit var tvHeroTitle: TextView
+    private lateinit var tvHeroSubtitle: TextView
+    private lateinit var etSearch: EditText
+    private lateinit var moodChipsContainer: LinearLayout
+    private lateinit var pbLoading: ProgressBar
+    private lateinit var rvPerfumes: RecyclerView
+    private lateinit var tvEmptyCatalog: TextView
 
-    @SuppressLint("SetJavaScriptEnabled")
+    private lateinit var tvEmptyBag: TextView
+    private lateinit var rvCart: RecyclerView
+    private lateinit var checkoutSection: View
+    private lateinit var tvCartSubtotal: TextView
+
+    private lateinit var ivPackagingBanner: ImageView
+    private lateinit var tvPackagingTitle: TextView
+    private lateinit var tvPackagingDesc: TextView
+    private lateinit var tvAppVersionInfo: TextView
+
+    private lateinit var perfumeAdapter: PerfumeAdapter
+    private lateinit var cartAdapter: CartAdapter
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Ensure proper system bar padding so status bar and navigation bar NEVER overlap content
         WindowCompat.setDecorFitsSystemWindows(window, true)
         WindowInsetsControllerCompat(window, window.decorView).apply {
             isAppearanceLightStatusBars = false
@@ -69,78 +89,19 @@ class MainActivity : AppCompatActivity() {
         }
 
         setContentView(R.layout.activity_main)
-
-        rootContainer = findViewById(R.id.rootContainer)
-        webView = findViewById(R.id.webView)
-        swipeRefresh = findViewById(R.id.swipeRefresh)
-        splashOverlay = findViewById(R.id.splashOverlay)
-
-        // Apply safe insets for Android 15 edge-to-edge enforcement compatibility
-        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, windowInsets ->
-            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(insets.left, insets.top, insets.right, insets.bottom)
-            WindowInsetsCompat.CONSUMED
-        }
-
-        webView.settings.apply {
-            javaScriptEnabled = true
-            domStorageEnabled = true
-            databaseEnabled = true
-            cacheMode = WebSettings.LOAD_DEFAULT
-            useWideViewPort = true
-            loadWithOverviewMode = false
-            setSupportZoom(false)
-            builtInZoomControls = false
-            displayZoomControls = false
-            textZoom = 100
-            userAgentString = "$userAgentString MOODAndroidApp/${BuildConfig.VERSION_CODE}"
-        }
-        webView.setInitialScale(0)
-        webView.overScrollMode = View.OVER_SCROLL_NEVER
-
-        webView.addJavascriptInterface(AndroidBridge(), "MoodAndroid")
-        webView.webChromeClient = WebChromeClient()
-        webView.webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(
-                view: WebView?,
-                request: WebResourceRequest?
-            ): Boolean {
-                val url = request?.url?.toString() ?: return false
-                if (url.endsWith(".apk")) {
-                    startInAppApkDownload(url)
-                    return true
-                }
-                if (url.startsWith("https://wa.me/") ||
-                    url.startsWith("whatsapp:") ||
-                    url.startsWith("tel:")
-                ) {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                    return true
-                }
-                return false
-            }
-
-            override fun onPageFinished(view: WebView?, url: String?) {
-                super.onPageFinished(view, url)
-                swipeRefresh.isRefreshing = false
-                splashOverlay.animate().alpha(0f).setDuration(350).withEndAction {
-                    splashOverlay.visibility = View.GONE
-                }.start()
-            }
-        }
-
-        swipeRefresh.setColorSchemeColors(0xFFC8A46D.toInt(), 0xFF1A1310.toInt())
-        swipeRefresh.setOnRefreshListener {
-            webView.reload()
-        }
-
-        webView.loadUrl(BuildConfig.STORE_URL)
-        checkForAppUpdates()
+        bindViews()
+        setupLists()
+        setupNavigation()
+        setupCustomScentForm()
+        setupCheckoutForm()
+        setupBrandScreen()
+        loadStorefrontData()
+        checkForUpdates(manualCheck = false)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (webView.canGoBack()) {
-                    webView.goBack()
+                if (bottomNav.selectedItemId != R.id.nav_store) {
+                    bottomNav.selectedItemId = R.id.nav_store
                 } else {
                     finish()
                 }
@@ -159,42 +120,504 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun checkForAppUpdates() {
+    private fun bindViews() {
+        splashOverlay = findViewById(R.id.splashOverlay)
+        bottomNav = findViewById(R.id.bottomNav)
+        screenStore = findViewById(R.id.screenStore)
+        screenCustom = findViewById(R.id.screenCustom)
+        screenBag = findViewById(R.id.screenBag)
+        screenBrand = findViewById(R.id.screenBrand)
+
+        tvTopBrand = findViewById(R.id.tvTopBrand)
+        tvTopTagline = findViewById(R.id.tvTopTagline)
+        tvTopBagBtn = findViewById(R.id.tvTopBagBtn)
+        btnTopUpdatePill = findViewById(R.id.btnTopUpdatePill)
+
+        ivHeroBanner = findViewById(R.id.ivHeroBanner)
+        tvHeroTitle = findViewById(R.id.tvHeroTitle)
+        tvHeroSubtitle = findViewById(R.id.tvHeroSubtitle)
+        etSearch = findViewById(R.id.etSearch)
+        moodChipsContainer = findViewById(R.id.moodChipsContainer)
+        pbLoading = findViewById(R.id.pbLoading)
+        rvPerfumes = findViewById(R.id.rvPerfumes)
+        tvEmptyCatalog = findViewById(R.id.tvEmptyCatalog)
+
+        tvEmptyBag = findViewById(R.id.tvEmptyBag)
+        rvCart = findViewById(R.id.rvCart)
+        checkoutSection = findViewById(R.id.checkoutSection)
+        tvCartSubtotal = findViewById(R.id.tvCartSubtotal)
+
+        ivPackagingBanner = findViewById(R.id.ivPackagingBanner)
+        tvPackagingTitle = findViewById(R.id.tvPackagingTitle)
+        tvPackagingDesc = findViewById(R.id.tvPackagingDesc)
+        tvAppVersionInfo = findViewById(R.id.tvAppVersionInfo)
+    }
+
+    private fun setupLists() {
+        perfumeAdapter = PerfumeAdapter(
+            currency = { siteSettings?.currency ?: "ج.م" },
+            onAddClick = { perfume, size -> addToCart(perfume, size, 1) },
+            onDetailsClick = { perfume, size -> showPerfumeBottomSheet(perfume, size) }
+        )
+        rvPerfumes.layoutManager = LinearLayoutManager(this)
+        rvPerfumes.adapter = perfumeAdapter
+
+        cartAdapter = CartAdapter(
+            currency = { siteSettings?.currency ?: "ج.م" },
+            onQtyDelta = { item, delta ->
+                item.qty += delta
+                if (item.qty <= 0) cart.remove(item)
+                refreshCartUI()
+            },
+            onRemove = { item ->
+                cart.remove(item)
+                refreshCartUI()
+            }
+        )
+        rvCart.layoutManager = LinearLayoutManager(this)
+        rvCart.adapter = cartAdapter
+
+        etSearch.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                searchQuery = s?.toString() ?: ""
+                applyCatalogFilter()
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+    }
+
+    private fun setupNavigation() {
+        tvTopBagBtn.setOnClickListener {
+            bottomNav.selectedItemId = R.id.nav_bag
+        }
+        btnTopUpdatePill.setOnClickListener {
+            latestRelease?.let { showUpdateDialog(it) }
+        }
+
+        bottomNav.setOnItemSelectedListener { item ->
+            screenStore.visibility = View.GONE
+            screenCustom.visibility = View.GONE
+            screenBag.visibility = View.GONE
+            screenBrand.visibility = View.GONE
+
+            when (item.itemId) {
+                R.id.nav_store -> screenStore.visibility = View.VISIBLE
+                R.id.nav_custom -> screenCustom.visibility = View.VISIBLE
+                R.id.nav_bag -> {
+                    refreshCartUI()
+                    screenBag.visibility = View.VISIBLE
+                }
+                R.id.nav_brand -> screenBrand.visibility = View.VISIBLE
+            }
+            true
+        }
+    }
+
+    private fun loadStorefrontData() {
+        pbLoading.visibility = View.VISIBLE
         thread {
             try {
-                val endpoint = "${BuildConfig.STORE_URL}/api/app-release?build=${BuildConfig.VERSION_CODE}"
-                val conn = URL(endpoint).openConnection() as HttpURLConnection
-                conn.connectTimeout = 8000
-                conn.readTimeout = 8000
-                if (conn.responseCode == 200) {
-                    val text = conn.inputStream.bufferedReader().use { it.readText() }
-                    val json = JSONObject(text)
-                    val hasUpdate = json.optBoolean("hasUpdate", false)
-                    val version = json.optString("version", "")
-                    val apkUrl = json.optString("apkUrl", "")
-                    val notes = json.optString("releaseNotes", "")
-
-                    if (hasUpdate && apkUrl.isNotEmpty()) {
-                        runOnUiThread {
-                            AlertDialog.Builder(this)
-                                .setTitle("تحديث جديد متاح (v$version)")
-                                .setMessage(
-                                    if (notes.isNotEmpty()) notes
-                                    else "يتوفر إصدار جديد من تطبيق MOOD | ORIGINAL بمزايا وتحسينات."
-                                )
-                                .setPositiveButton("تحميل وتثبيت الآن") { _, _ ->
-                                    startInAppApkDownload(apkUrl)
-                                }
-                                .setNegativeButton("لاحقاً", null)
-                                .show()
-                        }
-                    }
+                val (settings, perfumes) = ApiClient.fetchStorefront()
+                runOnUiThread {
+                    siteSettings = settings
+                    allPerfumes = perfumes
+                    pbLoading.visibility = View.GONE
+                    bindSettingsUI(settings)
+                    renderMoodChips(listOf("الكل") + settings.moods)
+                    applyCatalogFilter()
+                    hideSplash()
                 }
-                conn.disconnect()
-            } catch (_: Exception) {
-                // Silent ignore on offline start
+            } catch (e: Exception) {
+                runOnUiThread {
+                    pbLoading.visibility = View.GONE
+                    hideSplash()
+                    Toast.makeText(
+                        this,
+                        "تعذر الاتصال بالمتجر، تأكد من الإنترنت",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
             }
         }
+    }
+
+    private fun hideSplash() {
+        if (splashOverlay.visibility == View.VISIBLE) {
+            splashOverlay.postDelayed({
+                splashOverlay.animate().alpha(0f).setDuration(350).withEndAction {
+                    splashOverlay.visibility = View.GONE
+                }.start()
+            }, 600)
+        }
+    }
+
+    private fun bindSettingsUI(s: SiteSettings) {
+        tvTopBrand.text = s.brandName
+        tvTopTagline.text = "${s.brandTagline} • عطور نيش أصلية"
+        tvHeroTitle.text = "${s.heroTitle} ${s.heroHighlight}".trim()
+        tvHeroSubtitle.text = s.heroSubtitle
+        Glide.with(this).load(s.heroImageUrl).centerCrop().into(ivHeroBanner)
+
+        tvPackagingTitle.text = s.packagingTitle
+        tvPackagingDesc.text = s.packagingDescription
+        Glide.with(this).load(s.packagingImageUrl).centerCrop().into(ivPackagingBanner)
+    }
+
+    private fun renderMoodChips(moods: List<String>) {
+        moodChipsContainer.removeAllViews()
+        moods.forEach { mood ->
+            val tv = TextView(this).apply {
+                text = if (mood == "الكل") "كل الأمزجة" else "مزاج $mood"
+                textSize = 12f
+                setPadding(36, 20, 36, 20)
+                val lp = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                lp.marginEnd = 16
+                layoutParams = lp
+                val selected = activeMood == mood
+                if (selected) {
+                    setBackgroundResource(R.drawable.bg_pill_dark)
+                    setTextColor(ContextCompat.getColor(context, R.color.gold_light))
+                } else {
+                    setBackgroundResource(R.drawable.bg_size_unselected)
+                    setTextColor(ContextCompat.getColor(context, R.color.espresso))
+                }
+                setOnClickListener {
+                    activeMood = mood
+                    renderMoodChips(moods)
+                    applyCatalogFilter()
+                }
+            }
+            moodChipsContainer.addView(tv)
+        }
+    }
+
+    private fun applyCatalogFilter() {
+        val q = searchQuery.trim().lowercase()
+        val filtered = allPerfumes.filter { p ->
+            val moodOk = activeMood == "الكل" || p.mood == activeMood
+            val searchOk = q.isEmpty() ||
+                p.name.lowercase().contains(q) ||
+                p.englishName.lowercase().contains(q) ||
+                p.topNote.lowercase().contains(q) ||
+                p.heartNote.lowercase().contains(q) ||
+                p.baseNote.lowercase().contains(q)
+            moodOk && searchOk
+        }
+        perfumeAdapter.submitList(filtered)
+        tvEmptyCatalog.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
+    }
+
+    private fun showPerfumeBottomSheet(p: Perfume, initialSize: String) {
+        val sheet = BottomSheetDialog(this)
+        val view = LayoutInflater.from(this).inflate(R.layout.dialog_perfume_detail, null)
+        sheet.setContentView(view)
+
+        val ivImg: ImageView = view.findViewById(R.id.ivDetailImg)
+        val tvCat: TextView = view.findViewById(R.id.tvDetailCategory)
+        val tvName: TextView = view.findViewById(R.id.tvDetailName)
+        val tvDesc: TextView = view.findViewById(R.id.tvDetailDesc)
+        val tvMeta: TextView = view.findViewById(R.id.tvDetailMeta)
+        val tvTop: TextView = view.findViewById(R.id.tvDetailTop)
+        val tvHeart: TextView = view.findViewById(R.id.tvDetailHeart)
+        val tvBase: TextView = view.findViewById(R.id.tvDetailBase)
+        val btn30: TextView = view.findViewById(R.id.btnDetail30)
+        val btn50: TextView = view.findViewById(R.id.btnDetail50)
+        val btnAdd: TextView = view.findViewById(R.id.btnDetailAdd)
+
+        val cur = siteSettings?.currency ?: "ج.م"
+        var chosenSize = initialSize
+
+        Glide.with(this).load(p.imageUrl).centerCrop().into(ivImg)
+        tvCat.text = "${p.category} • ${p.mood}"
+        tvName.text = p.name
+        tvDesc.text = p.description
+        tvMeta.text = "${p.concentration} • الثبات: ${p.longevity} • الفوحان: ${p.sillage}"
+        tvTop.text = "الافتتاحية: ${p.topNote}"
+        tvHeart.text = "قلب العطر: ${p.heartNote}"
+        tvBase.text = "القاعدة: ${p.baseNote}"
+
+        btn30.visibility = if (p.available30ml) View.VISIBLE else View.GONE
+        btn50.visibility = if (p.available50ml) View.VISIBLE else View.GONE
+        btn30.text = "30 مل • ${p.price30ml} $cur"
+        btn50.text = "50 مل • ${p.price50ml} $cur"
+
+        fun syncSizeUI() {
+            val price = if (chosenSize == "30ml") p.price30ml else p.price50ml
+            btnAdd.text = if (p.inStock) "أضف للحقيبة — $price $cur" else "غير متوفر حالياً"
+            btnAdd.isEnabled = p.inStock
+            if (chosenSize == "30ml") {
+                btn30.setBackgroundResource(R.drawable.bg_pill_dark)
+                btn30.setTextColor(ContextCompat.getColor(this, R.color.ivory))
+                btn50.setBackgroundResource(R.drawable.bg_size_unselected)
+                btn50.setTextColor(ContextCompat.getColor(this, R.color.espresso))
+            } else {
+                btn50.setBackgroundResource(R.drawable.bg_pill_dark)
+                btn50.setTextColor(ContextCompat.getColor(this, R.color.ivory))
+                btn30.setBackgroundResource(R.drawable.bg_size_unselected)
+                btn30.setTextColor(ContextCompat.getColor(this, R.color.espresso))
+            }
+        }
+        syncSizeUI()
+
+        btn30.setOnClickListener { chosenSize = "30ml"; syncSizeUI() }
+        btn50.setOnClickListener { chosenSize = "50ml"; syncSizeUI() }
+        btnAdd.setOnClickListener {
+            addToCart(p, chosenSize, 1)
+            sheet.dismiss()
+        }
+
+        sheet.show()
+    }
+
+    private fun addToCart(perfume: Perfume, size: String, qty: Int) {
+        val existing = cart.find { it.perfume.id == perfume.id && it.size == size }
+        if (existing != null) {
+            existing.qty += qty
+        } else {
+            cart.add(CartItem(perfume, size, qty))
+        }
+        refreshCartUI()
+        val label = if (size == "30ml") "30 مل" else "50 مل"
+        Toast.makeText(this, "تمت إضافة ${perfume.name} ($label) إلى الحقيبة", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun refreshCartUI() {
+        val totalQty = cart.sumOf { it.qty }
+        val subtotal = cart.sumOf { it.unitPrice * it.qty }
+        val cur = siteSettings?.currency ?: "ج.م"
+
+        tvTopBagBtn.text = "الحقيبة ($totalQty)"
+        tvCartSubtotal.text = "$subtotal $cur"
+        cartAdapter.submitList(cart.toList())
+
+        val empty = cart.isEmpty()
+        tvEmptyBag.visibility = if (empty) View.VISIBLE else View.GONE
+        checkoutSection.visibility = if (empty) View.GONE else View.VISIBLE
+    }
+
+    private fun setupCustomScentForm() {
+        val etName: EditText = findViewById(R.id.etCustomScentName)
+        val etBrand: EditText = findViewById(R.id.etCustomBrand)
+        val etNotes: EditText = findViewById(R.id.etCustomNotes)
+        val rb30: RadioButton = findViewById(R.id.rbSize30)
+        val rbBoth: RadioButton = findViewById(R.id.rbSizeBoth)
+        val etCustName: EditText = findViewById(R.id.etCustomCustomerName)
+        val etPhone: EditText = findViewById(R.id.etCustomPhone)
+        val etCity: EditText = findViewById(R.id.etCustomCity)
+        val cbGift: CheckBox = findViewById(R.id.cbCustomGift)
+        val btnSubmit: TextView = findViewById(R.id.btnSubmitCustomScent)
+
+        btnSubmit.setOnClickListener {
+            val scentName = etName.text.toString().trim()
+            val custName = etCustName.text.toString().trim()
+            val phone = etPhone.text.toString().trim()
+            val city = etCity.text.toString().trim().ifEmpty { "القاهرة" }
+
+            if (scentName.isEmpty() || custName.isEmpty() || phone.isEmpty()) {
+                Toast.makeText(this, "يرجى إدخال اسم العطر واسمك ورقم الواتساب", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val size = when {
+                rb30.isChecked -> "30ml"
+                rbBoth.isChecked -> "both"
+                else -> "50ml"
+            }
+
+            btnSubmit.isEnabled = false
+            btnSubmit.text = "جاري الإرسال..."
+
+            thread {
+                try {
+                    val reqCode = ApiClient.submitCustomScentRequest(
+                        scentName = scentName,
+                        inspirationBrand = etBrand.text.toString().trim(),
+                        scentNotes = etNotes.text.toString().trim(),
+                        preferredSize = size,
+                        giftBoxRequested = cbGift.isChecked,
+                        customerName = custName,
+                        customerPhone = phone,
+                        customerCity = city
+                    )
+
+                    runOnUiThread {
+                        btnSubmit.isEnabled = true
+                        btnSubmit.text = "إرسال طلب العطر الخاص"
+                        etName.text.clear()
+                        etBrand.text.clear()
+                        etNotes.text.clear()
+
+                        AlertDialog.Builder(this)
+                            .setTitle("تم استلام طلبك بنجاح ($reqCode)")
+                            .setMessage("وصل طلبك إلى إدارة MOOD | ORIGINAL وسنتواصل معك عبر واتساب فور تجهيز التركيبة الخاصة بك.")
+                            .setPositiveButton("فتح واتساب للمتابعة") { _, _ ->
+                                val wa = (siteSettings?.whatsappNumber ?: "201000000000").filter { it.isDigit() }
+                                val msg = "مرحباً، أرسلت طلب عطر خاص ($reqCode): $scentName"
+                                openWhatsApp(wa, msg)
+                            }
+                            .setNegativeButton("تم", null)
+                            .show()
+                    }
+                } catch (e: Exception) {
+                    runOnUiThread {
+                        btnSubmit.isEnabled = true
+                        btnSubmit.text = "إرسال طلب العطر الخاص"
+                        Toast.makeText(this, e.message ?: "تعذر إرسال الطلب", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun setupCheckoutForm() {
+        val cbGift: CheckBox = findViewById(R.id.cbBagGiftBox)
+        val etGiftNote: EditText = findViewById(R.id.etBagGiftNote)
+        val etName: EditText = findViewById(R.id.etOrderName)
+        val etPhone: EditText = findViewById(R.id.etOrderPhone)
+        val etCity: EditText = findViewById(R.id.etOrderCity)
+        val etAddress: EditText = findViewById(R.id.etOrderAddress)
+        val btnCheckout: TextView = findViewById(R.id.btnCheckoutWhatsapp)
+
+        cbGift.setOnCheckedChangeListener { _, checked ->
+            etGiftNote.visibility = if (checked) View.VISIBLE else View.GONE
+        }
+
+        btnCheckout.setOnClickListener {
+            if (cart.isEmpty()) return@setOnClickListener
+            val name = etName.text.toString().trim()
+            val phone = etPhone.text.toString().trim()
+            val city = etCity.text.toString().trim().ifEmpty { "القاهرة" }
+            val address = etAddress.text.toString().trim()
+
+            if (name.isEmpty() || phone.isEmpty()) {
+                Toast.makeText(this, "يرجى إدخال الاسم ورقم الهاتف", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            btnCheckout.isEnabled = false
+            btnCheckout.text = "جاري تسجيل الطلب..."
+            val snapshot = cart.toList()
+            val cur = siteSettings?.currency ?: "ج.م"
+            val subtotal = snapshot.sumOf { it.unitPrice * it.qty }
+            val giftRequested = cbGift.isChecked
+            val giftNote = etGiftNote.text.toString().trim()
+
+            thread {
+                try {
+                    val orderCode = ApiClient.submitOrder(
+                        customerName = name,
+                        customerPhone = phone,
+                        customerCity = city,
+                        customerAddress = address,
+                        giftBoxRequested = giftRequested,
+                        giftNote = giftNote,
+                        items = snapshot
+                    )
+
+                    runOnUiThread {
+                        btnCheckout.isEnabled = true
+                        btnCheckout.text = "تأكيد الطلب وإرسال عبر واتساب"
+                        cart.clear()
+                        refreshCartUI()
+
+                        val lines = mutableListOf(
+                            siteSettings?.whatsappGreeting ?: "مرحباً MOOD | ORIGINAL، أرغب في تأكيد طلبي:",
+                            "رقم الطلب: *$orderCode*",
+                            ""
+                        )
+                        snapshot.forEachIndexed { idx, item ->
+                            lines.add("${idx + 1}. ${item.perfume.name} (${item.sizeLabel}) × ${item.qty} = ${item.unitPrice * item.qty} $cur")
+                        }
+                        lines.add("")
+                        lines.add("الإجمالي: $subtotal $cur")
+                        if (giftRequested) lines.add("🎁 تغليف بالصندوق المخملي الفاخر")
+                        if (giftNote.isNotEmpty()) lines.add("💌 ملاحظة الإهداء: $giftNote")
+                        lines.add("")
+                        lines.add("الاسم: $name")
+                        lines.add("الهاتف: $phone")
+                        lines.add("المحافظة: $city")
+                        if (address.isNotEmpty()) lines.add("العنوان: $address")
+
+                        val wa = (siteSettings?.whatsappNumber ?: "201000000000").filter { it.isDigit() }
+                        openWhatsApp(wa, lines.joinToString("\n"))
+
+                        AlertDialog.Builder(this)
+                            .setTitle("تم تسجيل طلبك ($orderCode)")
+                            .setMessage("شكراً لثقتك في MOOD | ORIGINAL. تم فتح واتساب لتأكيد الطلب والشحن.")
+                            .setPositiveButton("حسناً", null)
+                            .show()
+                    }
+                } catch (e: Exception) {
+                    runOnUiThread {
+                        btnCheckout.isEnabled = true
+                        btnCheckout.text = "تأكيد الطلب وإرسال عبر واتساب"
+                        Toast.makeText(this, e.message ?: "تعذر تسجيل الطلب", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun setupBrandScreen() {
+        tvAppVersionInfo.text = "إصدار التطبيق الحالي: v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})"
+        findViewById<TextView>(R.id.btnDirectWhatsapp).setOnClickListener {
+            val wa = (siteSettings?.whatsappNumber ?: "201000000000").filter { it.isDigit() }
+            openWhatsApp(wa, "مرحباً MOOD | ORIGINAL، أرغب في الاستفسار.")
+        }
+        findViewById<TextView>(R.id.btnCheckUpdate).setOnClickListener {
+            checkForUpdates(manualCheck = true)
+        }
+    }
+
+    private fun openWhatsApp(phoneDigits: String, message: String) {
+        val num = phoneDigits.ifEmpty { "201000000000" }
+        val url = "https://wa.me/$num?text=${Uri.encode(message)}"
+        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    }
+
+    private fun checkForUpdates(manualCheck: Boolean) {
+        thread {
+            try {
+                val release = ApiClient.fetchReleaseInfo() ?: return@thread
+                runOnUiThread {
+                    latestRelease = release
+                    if (release.hasUpdate && release.apkUrl.isNotEmpty()) {
+                        btnTopUpdatePill.visibility = View.VISIBLE
+                        showUpdateDialog(release)
+                    } else if (manualCheck) {
+                        Toast.makeText(
+                            this,
+                            "لديك أحدث إصدار من تطبيق MOOD (v${BuildConfig.VERSION_NAME})",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            } catch (_: Exception) {
+                if (manualCheck) {
+                    runOnUiThread {
+                        Toast.makeText(this, "تعذر فحص التحديثات الآن", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun showUpdateDialog(release: AppReleaseInfo) {
+        AlertDialog.Builder(this)
+            .setTitle("تحديث جديد متاح (v${release.version})")
+            .setMessage(
+                if (release.releaseNotes.isNotEmpty()) release.releaseNotes
+                else "يتوفر إصدار محدث من تطبيق MOOD | ORIGINAL بمزايا وتحسينات."
+            )
+            .setPositiveButton("تحميل وتثبيت التحديث الآن") { _, _ ->
+                startInAppApkDownload(release.apkUrl)
+            }
+            .setNegativeButton("لاحقاً", null)
+            .show()
     }
 
     private fun startInAppApkDownload(apkUrl: String) {
@@ -275,11 +698,7 @@ class MainActivity : AppCompatActivity() {
             } catch (_: Exception) {
                 runOnUiThread {
                     dialog.dismiss()
-                    Toast.makeText(
-                        this,
-                        "تعذر التحميل المباشر، جاري الفتح في المتصفح...",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    Toast.makeText(this, "تعذر التحميل المباشر، جاري الفتح في المتصفح...", Toast.LENGTH_SHORT).show()
                     startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl)))
                 }
             }

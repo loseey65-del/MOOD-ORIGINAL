@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="espresso">#1A1310</color>
+    <color name="charcoal">#261C18</color>
+    <color name="ivory">#FBF7F2</color>
+    <color name="cream">#F3ECE2</color>
+    <color name="sand">#E4D8C7</color>
+    <color name="gold">#C8A46D</color>
+    <color name="gold_light">#DFC394</color>
+    <color name="velvet">#6E1423</color>
+    <color name="muted">#6E5F56</color>
+    <color name="white">#FFFFFF</color>
+    <color name="emerald">#1B7A43</color>
+</resources>

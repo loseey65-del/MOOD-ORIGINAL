@@ -182,10 +182,10 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
 
   appEnabled: true,
   appName: 'MOOD | ORIGINAL',
-  appVersion: '1.0.0',
-  appBuildNumber: 1,
+  appVersion: '1.0.2',
+  appBuildNumber: 3,
   appApkUrl: 'https://github.com/loseey65-del/MOOD-ORIGINAL/releases/latest/download/MOOD-ORIGINAL.apk',
-  appReleaseNotes: 'الإصدار الرسمي الأول: تصفح التشكيلة، طلب عطر خاص غير معروض، ومتابعة الطلبات عبر واتساب.',
+  appReleaseNotes: 'تطبيق MOOD الأندرويد الأصلي: تصفح فوري بدون إعادة تحميل، طلب عطور خاصة، حجز 30/50 مل، وتحديث مباشر من داخل التطبيق.',
   appForceUpdateBanner: false,
   appIconUrl: '/images/app-icon.jpg',
 };
