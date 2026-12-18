@@ -25,10 +25,16 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Prepare Android launcher icon
+      - name: Prepare Android launcher icon (PNG)
         run: |
           mkdir -p android-app/app/src/main/res/mipmap-xxxhdpi
-          cp public/images/app-icon.jpg android-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher.jpg
+          python3 -c "from PIL import Image; img = Image.open('public/images/app-icon.jpg').convert('RGBA').resize((512, 512)); img.save('android-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png')" || cp public/images/app-icon.jpg android-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher.jpg
+
+      - name: Accept Android SDK licenses
+        run: |
+          if [ -d "$ANDROID_HOME/cmdline-tools/latest/bin" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
