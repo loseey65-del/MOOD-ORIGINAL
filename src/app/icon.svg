@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="16" fill="#1A1310" />
+  <rect x="3" y="3" width="58" height="58" rx="14" fill="none" stroke="#C8A46D" stroke-opacity="0.55" stroke-width="1.5" />
+  <rect x="25" y="12" width="14" height="7" rx="2" fill="#C8A46D" />
+  <rect x="28" y="19" width="8" height="4" rx="1" fill="#DFC394" />
+  <rect x="17" y="23" width="30" height="29" rx="6" fill="#261C18" stroke="#C8A46D" stroke-width="1.8" />
+  <text x="32" y="42" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-weight="bold" fill="#DFC394">M</text>
+</svg>

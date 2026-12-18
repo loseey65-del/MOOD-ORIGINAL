@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+:root {
+  --mood-primary: #1A1310;
+  --mood-charcoal: #261C18;
+  --mood-ivory: #FBF7F2;
+  --mood-cream: #F3ECE2;
+  --mood-sand: #E4D8C7;
+  --mood-accent: #C8A46D;
+  --mood-accent-light: #DFC394;
+  --mood-velvet: #6E1423;
+  --mood-muted: #6E5F56;
+}
+
+@theme inline {
+  --color-espresso: var(--mood-primary);
+  --color-charcoal: var(--mood-charcoal);
+  --color-ivory: var(--mood-ivory);
+  --color-cream: var(--mood-cream);
+  --color-sand: var(--mood-sand);
+  --color-gold: var(--mood-accent);
+  --color-goldLight: var(--mood-accent-light);
+  --color-velvet: var(--mood-velvet);
+  --color-muted: var(--mood-muted);
+  --font-sans: var(--font-cairo), "Cairo", sans-serif;
+  --font-editorial: var(--font-amiri), "Amiri", serif;
+  --font-display: var(--font-playfair), "Playfair Display", serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--mood-ivory);
+  color: var(--mood-primary);
+}
+
+body {
+  font-family: var(--font-cairo), "Cairo", sans-serif;
+  background-color: var(--mood-ivory);
+  color: var(--mood-primary);
+  overflow-x: hidden;
+}
+
+.font-editorial {
+  font-family: var(--font-amiri), "Amiri", serif;
+}
+
+.font-display {
+  font-family: var(--font-playfair), "Playfair Display", serif;
+}
+
+.luxury-grain {
+  background-image: radial-gradient(rgba(200, 164, 109, 0.09) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+.shimmer-border {
+  background: linear-gradient(135deg, rgba(200, 164, 109, 0.5), rgba(110, 20, 35, 0.35), rgba(200, 164, 109, 0.4));
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--mood-cream);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--mood-accent);
+  border-radius: 9999px;
+}
