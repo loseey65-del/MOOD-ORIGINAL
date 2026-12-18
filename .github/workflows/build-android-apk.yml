@@ -1,4 +1,4 @@
-name: Build MOOD Android APK
+name: Build MOOD Android APKs
 
 on:
   workflow_dispatch:
@@ -6,14 +6,15 @@ on:
     branches: [main]
     paths:
       - 'android-app/**'
-      - 'public/images/app-icon.jpg'
+      - 'android-admin/**'
+      - 'public/images/**'
       - '.github/workflows/build-android-apk.yml'
 
 permissions:
   contents: write
 
 jobs:
-  build-apk:
+  build-apks:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -36,20 +37,27 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build Debug APK
+      - name: Build Customer APK (MOOD-ORIGINAL.apk)
         working-directory: android-app
         run: gradle assembleDebug --no-daemon
 
-      - name: Copy APK for release
+      - name: Build Dedicated Admin APK (MOOD-Admin.apk)
+        working-directory: android-admin
+        run: gradle assembleDebug --no-daemon
+
+      - name: Collect release APKs
         run: |
           mkdir -p release-artifacts
           cp android-app/app/build/outputs/apk/debug/app-debug.apk release-artifacts/MOOD-ORIGINAL.apk
+          cp android-admin/app/build/outputs/apk/debug/app-debug.apk release-artifacts/MOOD-Admin.apk
 
-      - name: Publish APK to GitHub Releases (latest)
+      - name: Publish both APKs to GitHub Releases (latest)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: MOOD | ORIGINAL Android App
-          body: Official Android APK build for MOOD | ORIGINAL storefront.
-          files: release-artifacts/MOOD-ORIGINAL.apk
+          name: MOOD | PARFUMS Android Apps
+          body: Official Customer App (MOOD-ORIGINAL.apk) and Dedicated Admin App (MOOD-Admin.apk).
+          files: |
+            release-artifacts/MOOD-ORIGINAL.apk
+            release-artifacts/MOOD-Admin.apk
           make_latest: true

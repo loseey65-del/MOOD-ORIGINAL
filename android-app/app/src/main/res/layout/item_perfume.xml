@@ -2,10 +2,10 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="14dp"
+    android:layout_marginBottom="16dp"
     android:background="@drawable/bg_card_luxury"
     android:orientation="vertical"
-    android:padding="14dp">
+    android:padding="16dp">
 
     <!-- Top Badges -->
     <LinearLayout
@@ -20,7 +20,7 @@
             android:layout_height="wrap_content"
             android:background="@drawable/bg_pill_dark"
             android:paddingHorizontal="12dp"
-            android:paddingVertical="4dp"
+            android:paddingVertical="5dp"
             android:text="مسائي"
             android:textColor="@color/gold_light"
             android:textSize="11sp"
@@ -37,7 +37,7 @@
             android:layout_height="wrap_content"
             android:background="@drawable/bg_pill_velvet"
             android:paddingHorizontal="10dp"
-            android:paddingVertical="4dp"
+            android:paddingVertical="5dp"
             android:text="الأكثر مبيعاً"
             android:textColor="@color/white"
             android:textSize="10sp"
@@ -50,7 +50,7 @@
         android:id="@+id/frameImage"
         android:layout_width="match_parent"
         android:layout_height="220dp"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="12dp"
         android:background="@drawable/bg_hero_dark">
 
         <ImageView
@@ -78,7 +78,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="14dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -93,7 +93,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="عود إسبريسو نوار"
-                android:textColor="@color/espresso"
+                android:textColor="@color/white"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -111,7 +111,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="850 ج.م"
-            android:textColor="@color/espresso"
+            android:textColor="@color/gold_light"
             android:textSize="18sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -120,7 +120,7 @@
         android:id="@+id/tvTagline"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="6dp"
         android:ellipsize="end"
         android:maxLines="2"
         android:text="دفء القهوة المحمصة مع عمق العود الملكي"
@@ -131,7 +131,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="14dp"
         android:orientation="horizontal">
 
         <TextView
@@ -142,9 +142,9 @@
             android:layout_weight="1"
             android:background="@drawable/bg_size_unselected"
             android:gravity="center"
-            android:paddingVertical="9dp"
+            android:paddingVertical="10dp"
             android:text="30 مل • 550"
-            android:textColor="@color/espresso"
+            android:textColor="@color/white"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -156,9 +156,9 @@
             android:layout_weight="1"
             android:background="@drawable/bg_pill_dark"
             android:gravity="center"
-            android:paddingVertical="9dp"
+            android:paddingVertical="10dp"
             android:text="50 مل • 850"
-            android:textColor="@color/ivory"
+            android:textColor="@color/gold_light"
             android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -167,7 +167,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="12dp"
         android:orientation="horizontal">
 
         <TextView
@@ -178,9 +178,9 @@
             android:layout_weight="1"
             android:background="@drawable/bg_size_unselected"
             android:gravity="center"
-            android:paddingVertical="11dp"
+            android:paddingVertical="12dp"
             android:text="الهرم العطري"
-            android:textColor="@color/espresso"
+            android:textColor="@color/white"
             android:textSize="13sp"
             android:textStyle="bold" />
 
@@ -192,9 +192,9 @@
             android:layout_weight="1.3"
             android:background="@drawable/bg_pill_gold"
             android:gravity="center"
-            android:paddingVertical="11dp"
+            android:paddingVertical="12dp"
             android:text="أضف للحقيبة"
-            android:textColor="@color/espresso"
+            android:textColor="@color/white"
             android:textSize="13sp"
             android:textStyle="bold" />
     </LinearLayout>

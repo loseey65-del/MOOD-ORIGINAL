@@ -9,8 +9,10 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
+import android.view.WindowManager
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -22,7 +24,9 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -45,8 +49,10 @@ class MainActivity : AppCompatActivity() {
     private var latestRelease: AppReleaseInfo? = null
     private var pendingApkFile: File? = null
 
+    private lateinit var rootSafeContainer: FrameLayout
     private lateinit var splashOverlay: LinearLayout
     private lateinit var bottomNav: BottomNavigationView
+    private lateinit var screenHome: View
     private lateinit var screenStore: View
     private lateinit var screenCustom: View
     private lateinit var screenBag: View
@@ -60,6 +66,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var ivHeroBanner: ImageView
     private lateinit var tvHeroTitle: TextView
     private lateinit var tvHeroSubtitle: TextView
+    private lateinit var tvHomeCatalogCount: TextView
     private lateinit var etSearch: EditText
     private lateinit var moodChipsContainer: LinearLayout
     private lateinit var pbLoading: ProgressBar
@@ -83,25 +90,39 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         WindowCompat.setDecorFitsSystemWindows(window, true)
+        @Suppress("DEPRECATION")
+        window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS)
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+        window.statusBarColor = ContextCompat.getColor(this, R.color.obsidian)
+        window.navigationBarColor = ContextCompat.getColor(this, R.color.obsidian)
         WindowInsetsControllerCompat(window, window.decorView).apply {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = false
         }
 
         setContentView(R.layout.activity_main)
+        rootSafeContainer = findViewById(R.id.rootSafeContainer)
+
+        // Guarantee zero overlap with top status bar & bottom navigation bar on all Android / Xiaomi devices
+        ViewCompat.setOnApplyWindowInsetsListener(rootSafeContainer) { view, windowInsets ->
+            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(insets.left, insets.top, insets.right, insets.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+
         bindViews()
         setupLists()
         setupNavigation()
         setupCustomScentForm()
         setupCheckoutForm()
-        setupBrandScreen()
+        setupBrandAndTrackScreen()
         loadStorefrontData()
         checkForUpdates(manualCheck = false)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (bottomNav.selectedItemId != R.id.nav_store) {
-                    bottomNav.selectedItemId = R.id.nav_store
+                if (bottomNav.selectedItemId != R.id.nav_home) {
+                    bottomNav.selectedItemId = R.id.nav_home
                 } else {
                     finish()
                 }
@@ -123,6 +144,7 @@ class MainActivity : AppCompatActivity() {
     private fun bindViews() {
         splashOverlay = findViewById(R.id.splashOverlay)
         bottomNav = findViewById(R.id.bottomNav)
+        screenHome = findViewById(R.id.screenHome)
         screenStore = findViewById(R.id.screenStore)
         screenCustom = findViewById(R.id.screenCustom)
         screenBag = findViewById(R.id.screenBag)
@@ -136,6 +158,7 @@ class MainActivity : AppCompatActivity() {
         ivHeroBanner = findViewById(R.id.ivHeroBanner)
         tvHeroTitle = findViewById(R.id.tvHeroTitle)
         tvHeroSubtitle = findViewById(R.id.tvHeroSubtitle)
+        tvHomeCatalogCount = findViewById(R.id.tvHomeCatalogCount)
         etSearch = findViewById(R.id.etSearch)
         moodChipsContainer = findViewById(R.id.moodChipsContainer)
         pbLoading = findViewById(R.id.pbLoading)
@@ -188,20 +211,23 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupNavigation() {
-        tvTopBagBtn.setOnClickListener {
-            bottomNav.selectedItemId = R.id.nav_bag
-        }
-        btnTopUpdatePill.setOnClickListener {
-            latestRelease?.let { showUpdateDialog(it) }
-        }
+        tvTopBagBtn.setOnClickListener { bottomNav.selectedItemId = R.id.nav_bag }
+        btnTopUpdatePill.setOnClickListener { latestRelease?.let { showUpdateDialog(it) } }
+
+        findViewById<View>(R.id.cardGoCatalog).setOnClickListener { bottomNav.selectedItemId = R.id.nav_store }
+        findViewById<View>(R.id.btnHomeExploreCta).setOnClickListener { bottomNav.selectedItemId = R.id.nav_store }
+        findViewById<View>(R.id.cardGoCustom).setOnClickListener { bottomNav.selectedItemId = R.id.nav_custom }
+        findViewById<View>(R.id.cardGoTrack).setOnClickListener { bottomNav.selectedItemId = R.id.nav_brand }
 
         bottomNav.setOnItemSelectedListener { item ->
+            screenHome.visibility = View.GONE
             screenStore.visibility = View.GONE
             screenCustom.visibility = View.GONE
             screenBag.visibility = View.GONE
             screenBrand.visibility = View.GONE
 
             when (item.itemId) {
+                R.id.nav_home -> screenHome.visibility = View.VISIBLE
                 R.id.nav_store -> screenStore.visibility = View.VISIBLE
                 R.id.nav_custom -> screenCustom.visibility = View.VISIBLE
                 R.id.nav_bag -> {
@@ -223,20 +249,16 @@ class MainActivity : AppCompatActivity() {
                     siteSettings = settings
                     allPerfumes = perfumes
                     pbLoading.visibility = View.GONE
-                    bindSettingsUI(settings)
+                    bindSettingsUI(settings, perfumes.size)
                     renderMoodChips(listOf("الكل") + settings.moods)
                     applyCatalogFilter()
                     hideSplash()
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 runOnUiThread {
                     pbLoading.visibility = View.GONE
                     hideSplash()
-                    Toast.makeText(
-                        this,
-                        "تعذر الاتصال بالمتجر، تأكد من الإنترنت",
-                        Toast.LENGTH_LONG
-                    ).show()
+                    Toast.makeText(this, "تعذر الاتصال بالمتجر، تأكد من الإنترنت", Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -252,9 +274,10 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun bindSettingsUI(s: SiteSettings) {
+    private fun bindSettingsUI(s: SiteSettings, count: Int) {
         tvTopBrand.text = s.brandName
         tvTopTagline.text = "${s.brandTagline} • عطور نيش أصلية"
+        tvHomeCatalogCount.text = "$count عطور • أحجام 30 مل و 50 مل"
         tvHeroTitle.text = "${s.heroTitle} ${s.heroHighlight}".trim()
         tvHeroSubtitle.text = s.heroSubtitle
         Glide.with(this).load(s.heroImageUrl).centerCrop().into(ivHeroBanner)
@@ -279,11 +302,11 @@ class MainActivity : AppCompatActivity() {
                 layoutParams = lp
                 val selected = activeMood == mood
                 if (selected) {
-                    setBackgroundResource(R.drawable.bg_pill_dark)
-                    setTextColor(ContextCompat.getColor(context, R.color.gold_light))
+                    setBackgroundResource(R.drawable.bg_pill_gold)
+                    setTextColor(ContextCompat.getColor(context, R.color.white))
                 } else {
                     setBackgroundResource(R.drawable.bg_size_unselected)
-                    setTextColor(ContextCompat.getColor(context, R.color.espresso))
+                    setTextColor(ContextCompat.getColor(context, R.color.gold_light))
                 }
                 setOnClickListener {
                     activeMood = mood
@@ -351,14 +374,14 @@ class MainActivity : AppCompatActivity() {
             btnAdd.isEnabled = p.inStock
             if (chosenSize == "30ml") {
                 btn30.setBackgroundResource(R.drawable.bg_pill_dark)
-                btn30.setTextColor(ContextCompat.getColor(this, R.color.ivory))
+                btn30.setTextColor(ContextCompat.getColor(this, R.color.gold_light))
                 btn50.setBackgroundResource(R.drawable.bg_size_unselected)
-                btn50.setTextColor(ContextCompat.getColor(this, R.color.espresso))
+                btn50.setTextColor(ContextCompat.getColor(this, R.color.white))
             } else {
                 btn50.setBackgroundResource(R.drawable.bg_pill_dark)
-                btn50.setTextColor(ContextCompat.getColor(this, R.color.ivory))
+                btn50.setTextColor(ContextCompat.getColor(this, R.color.gold_light))
                 btn30.setBackgroundResource(R.drawable.bg_size_unselected)
-                btn30.setTextColor(ContextCompat.getColor(this, R.color.espresso))
+                btn30.setTextColor(ContextCompat.getColor(this, R.color.white))
             }
         }
         syncSizeUI()
@@ -375,11 +398,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun addToCart(perfume: Perfume, size: String, qty: Int) {
         val existing = cart.find { it.perfume.id == perfume.id && it.size == size }
-        if (existing != null) {
-            existing.qty += qty
-        } else {
-            cart.add(CartItem(perfume, size, qty))
-        }
+        if (existing != null) existing.qty += qty else cart.add(CartItem(perfume, size, qty))
         refreshCartUI()
         val label = if (size == "30ml") "30 مل" else "50 مل"
         Toast.makeText(this, "تمت إضافة ${perfume.name} ($label) إلى الحقيبة", Toast.LENGTH_SHORT).show()
@@ -453,11 +472,10 @@ class MainActivity : AppCompatActivity() {
 
                         AlertDialog.Builder(this)
                             .setTitle("تم استلام طلبك بنجاح ($reqCode)")
-                            .setMessage("وصل طلبك إلى إدارة MOOD | ORIGINAL وسنتواصل معك عبر واتساب فور تجهيز التركيبة الخاصة بك.")
+                            .setMessage("وصل طلبك إلى إدارة MOOD | PARFUMS وسنتواصل معك عبر واتساب فور تجهيز التركيبة الخاصة بك.")
                             .setPositiveButton("فتح واتساب للمتابعة") { _, _ ->
                                 val wa = (siteSettings?.whatsappNumber ?: "201000000000").filter { it.isDigit() }
-                                val msg = "مرحباً، أرسلت طلب عطر خاص ($reqCode): $scentName"
-                                openWhatsApp(wa, msg)
+                                openWhatsApp(wa, "مرحباً، أرسلت طلب عطر خاص ($reqCode): $scentName")
                             }
                             .setNegativeButton("تم", null)
                             .show()
@@ -525,7 +543,7 @@ class MainActivity : AppCompatActivity() {
                         refreshCartUI()
 
                         val lines = mutableListOf(
-                            siteSettings?.whatsappGreeting ?: "مرحباً MOOD | ORIGINAL، أرغب في تأكيد طلبي:",
+                            siteSettings?.whatsappGreeting ?: "مرحباً MOOD | PARFUMS، أرغب في تأكيد طلبي:",
                             "رقم الطلب: *$orderCode*",
                             ""
                         )
@@ -547,7 +565,7 @@ class MainActivity : AppCompatActivity() {
 
                         AlertDialog.Builder(this)
                             .setTitle("تم تسجيل طلبك ($orderCode)")
-                            .setMessage("شكراً لثقتك في MOOD | ORIGINAL. تم فتح واتساب لتأكيد الطلب والشحن.")
+                            .setMessage("شكراً لثقتك في MOOD | PARFUMS. يمكنك متابعة طلبك في أي وقت من تبويب (تتبع والدار).")
                             .setPositiveButton("حسناً", null)
                             .show()
                     }
@@ -562,14 +580,48 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupBrandScreen() {
+    private fun setupBrandAndTrackScreen() {
         tvAppVersionInfo.text = "إصدار التطبيق الحالي: v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})"
         findViewById<TextView>(R.id.btnDirectWhatsapp).setOnClickListener {
             val wa = (siteSettings?.whatsappNumber ?: "201000000000").filter { it.isDigit() }
-            openWhatsApp(wa, "مرحباً MOOD | ORIGINAL، أرغب في الاستفسار.")
+            openWhatsApp(wa, "مرحباً MOOD | PARFUMS، أرغب في الاستفسار.")
         }
         findViewById<TextView>(R.id.btnCheckUpdate).setOnClickListener {
             checkForUpdates(manualCheck = true)
+        }
+
+        val etTrack: EditText = findViewById(R.id.etTrackCode)
+        val btnTrack: TextView = findViewById(R.id.btnTrackNow)
+        val tvResult: TextView = findViewById(R.id.tvTrackResult)
+
+        btnTrack.setOnClickListener {
+            val code = etTrack.text.toString().trim()
+            if (code.isEmpty()) {
+                Toast.makeText(this, "أدخل كود الطلب أولاً", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            btnTrack.isEnabled = false
+            btnTrack.text = "جاري البحث..."
+            tvResult.visibility = View.GONE
+
+            thread {
+                try {
+                    val info = ApiClient.trackByCode(code)
+                    runOnUiThread {
+                        btnTrack.isEnabled = true
+                        btnTrack.text = "فحص حالة الطلب"
+                        tvResult.text = info
+                        tvResult.visibility = View.VISIBLE
+                    }
+                } catch (e: Exception) {
+                    runOnUiThread {
+                        btnTrack.isEnabled = true
+                        btnTrack.text = "فحص حالة الطلب"
+                        tvResult.text = e.message ?: "لم يتم العثور على طلب بهذا الكود"
+                        tvResult.visibility = View.VISIBLE
+                    }
+                }
+            }
         }
     }
 
@@ -611,7 +663,7 @@ class MainActivity : AppCompatActivity() {
             .setTitle("تحديث جديد متاح (v${release.version})")
             .setMessage(
                 if (release.releaseNotes.isNotEmpty()) release.releaseNotes
-                else "يتوفر إصدار محدث من تطبيق MOOD | ORIGINAL بمزايا وتحسينات."
+                else "يتوفر إصدار محدث من تطبيق MOOD | PARFUMS بمزايا وتحسينات."
             )
             .setPositiveButton("تحميل وتثبيت التحديث الآن") { _, _ ->
                 startInAppApkDownload(release.apkUrl)
@@ -637,7 +689,7 @@ class MainActivity : AppCompatActivity() {
         container.addView(progressBar)
 
         val dialog = AlertDialog.Builder(this)
-            .setTitle("تحديث MOOD | ORIGINAL")
+            .setTitle("تحديث MOOD | PARFUMS")
             .setView(container)
             .setCancelable(false)
             .create()

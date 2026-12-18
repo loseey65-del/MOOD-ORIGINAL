@@ -1,28 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootSafeContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ivory"
-    android:fitsSystemWindows="true">
+    android:background="@color/obsidian">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- Native Luxury Top App Bar -->
+        <!-- Spacious Luxury Top Bar -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:background="@color/espresso"
+            android:layout_height="68dp"
+            android:background="@color/obsidian"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="16dp">
+            android:paddingHorizontal="18dp">
+
+            <ImageView
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:src="@drawable/app_icon"
+                android:scaleType="centerCrop"
+                android:contentDescription="MOOD" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -30,10 +38,10 @@
                     android:id="@+id/tvTopBrand"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:letterSpacing="0.08"
-                    android:text="MOOD | ORIGINAL"
-                    android:textColor="@color/gold_light"
-                    android:textSize="17sp"
+                    android:letterSpacing="0.06"
+                    android:text="MOOD | PARFUMS"
+                    android:textColor="@color/white"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -41,7 +49,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="ثقة وجودة • عطور نيش أصلية"
-                    android:textColor="#CCFAF5EE"
+                    android:textColor="@color/gold_light"
                     android:textSize="11sp" />
             </LinearLayout>
 
@@ -51,10 +59,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
                 android:background="@drawable/bg_pill_gold"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="5dp"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="6dp"
                 android:text="تحديث متاح"
-                android:textColor="@color/espresso"
+                android:textColor="@color/white"
                 android:textSize="11sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
@@ -63,24 +71,29 @@
                 android:id="@+id/tvTopBagBtn"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_pill_velvet"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="6dp"
+                android:background="@drawable/bg_pill_dark"
+                android:paddingHorizontal="13dp"
+                android:paddingVertical="7dp"
                 android:text="الحقيبة (0)"
-                android:textColor="@color/white"
+                android:textColor="@color/gold_light"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- 4 Native Screens Container -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#1AFFFFFF" />
+
+        <!-- 5 Native Screens Container -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1">
 
-            <!-- SCREEN 1: STORE CATALOG -->
+            <!-- SCREEN 1: HOME LUXURY DASHBOARD -->
             <androidx.core.widget.NestedScrollView
-                android:id="@+id/screenStore"
+                android:id="@+id/screenHome"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:fillViewport="true">
@@ -89,90 +102,282 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="مرحباً بك في عالم MOOD"
+                        android:textColor="@color/white"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="عطور أصلية بتركيزات فائقة وتغليف مخملي يليق بك"
+                        android:textColor="@color/muted"
+                        android:textSize="13sp" />
+
+                    <!-- Hero Showcase Card -->
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="220dp"
+                        android:layout_marginTop="16dp"
+                        android:background="@drawable/bg_hero_dark">
+
+                        <ImageView
+                            android:id="@+id/ivHeroBanner"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/royal_crest"
+                            android:contentDescription="MOOD Hero" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="#66080712" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="bottom"
+                            android:background="#BF080712"
+                            android:orientation="vertical"
+                            android:padding="14dp">
+
+                            <TextView
+                                android:id="@+id/tvHeroTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="حضورٌ يُحكى في كل نفحة"
+                                android:textColor="@color/white"
+                                android:textSize="18sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvHeroSubtitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="3dp"
+                                android:ellipsize="end"
+                                android:maxLines="2"
+                                android:text="تركيزات فائقة بحجم 30 مل و 50 مل مع تغليف مخملي فاخر"
+                                android:textColor="@color/gold_light"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+                    </FrameLayout>
+
+                    <!-- XSPY-style Spacious Highlight Cards -->
+                    <LinearLayout
+                        android:id="@+id/cardGoCatalog"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:background="@drawable/bg_card_luxury"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="18dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="تشكيلة MOOD الأصلية"
+                                android:textColor="@color/muted"
+                                android:textSize="12sp" />
+
+                            <TextView
+                                android:id="@+id/tvHomeCatalogCount"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="أحجام 30 مل و 50 مل"
+                                android:textColor="@color/white"
+                                android:textSize="18sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="استكشف العطور واختر مزاجك ←"
+                                android:textColor="@color/gold_light"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="46dp"
+                            android:layout_height="46dp"
+                            android:src="@drawable/app_icon"
+                            android:scaleType="centerCrop"
+                            android:contentDescription="Catalog" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/cardGoCustom"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_card_luxury"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="18dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="خدمة التركيب الخاص"
+                                android:textColor="@color/muted"
+                                android:textSize="12sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="اطلب رائحة غير معروضة"
+                                android:textColor="@color/white"
+                                android:textSize="18sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="أخبرنا باسم العطر وسنجهزه لك خصيصاً"
+                                android:textColor="#A78BFA"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/bg_pill_dark"
+                            android:padding="10dp"
+                            android:src="@drawable/ic_wand"
+                            android:contentDescription="Custom Scent" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/cardGoTrack"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_card_luxury"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="18dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="تغليف مخملي &amp; متابعة الطلبات"
+                                android:textColor="@color/muted"
+                                android:textSize="12sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="تتبع طلبك وإصدار الهدايا"
+                                android:textColor="@color/white"
+                                android:textSize="18sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="شحن آمن للقاهرة وجميع المحافظات"
+                                android:textColor="@color/emerald"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/bg_pill_dark"
+                            android:padding="10dp"
+                            android:src="@drawable/ic_crown"
+                            android:contentDescription="Track" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/btnHomeExploreCta"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp"
+                        android:background="@drawable/bg_pill_gold"
+                        android:gravity="center"
+                        android:paddingVertical="15dp"
+                        android:text="دخول المعرض الكامل ←"
+                        android:textColor="@color/white"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
+
+            <!-- SCREEN 2: STORE CATALOG -->
+            <androidx.core.widget.NestedScrollView
+                android:id="@+id/screenStore"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:fillViewport="true"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
                     android:paddingBottom="24dp">
 
-                    <!-- Hero Banner -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@color/espresso"
                         android:orientation="vertical"
                         android:paddingHorizontal="16dp"
-                        android:paddingTop="12dp"
-                        android:paddingBottom="20dp">
+                        android:paddingTop="14dp">
 
-                        <FrameLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="210dp"
-                            android:background="@drawable/bg_hero_dark">
-
-                            <ImageView
-                                android:id="@+id/ivHeroBanner"
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/royal_crest"
-                                android:contentDescription="MOOD Hero" />
-
-                            <View
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:background="#551A1310" />
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="bottom"
-                                android:background="#B31A1310"
-                                android:orientation="vertical"
-                                android:padding="12dp">
-
-                                <TextView
-                                    android:id="@+id/tvHeroTitle"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="حضورٌ يُحكى في كل نفحة"
-                                    android:textColor="@color/ivory"
-                                    android:textSize="19sp"
-                                    android:textStyle="bold" />
-
-                                <TextView
-                                    android:id="@+id/tvHeroSubtitle"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="2dp"
-                                    android:ellipsize="end"
-                                    android:maxLines="2"
-                                    android:text="تركيزات فائقة بحجم 30 مل و 50 مل مع تغليف مخملي فاخر"
-                                    android:textColor="@color/gold_light"
-                                    android:textSize="12sp" />
-                            </LinearLayout>
-                        </FrameLayout>
-
-                        <!-- Search Input -->
                         <EditText
                             android:id="@+id/etSearch"
                             android:layout_width="match_parent"
-                            android:layout_height="44dp"
-                            android:layout_marginTop="12dp"
+                            android:layout_height="46dp"
                             android:background="@drawable/bg_input"
-                            android:hint="ابحث باسم العطر أو النوتات..."
+                            android:hint="ابحث باسم العطر أو النوتات العطرية..."
                             android:imeOptions="actionSearch"
                             android:inputType="text"
                             android:paddingHorizontal="14dp"
-                            android:textColor="@color/espresso"
+                            android:textColor="@color/white"
                             android:textColorHint="@color/muted"
                             android:textSize="13sp" />
                     </LinearLayout>
 
-                    <!-- Mood Filter Chips -->
                     <HorizontalScrollView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:scrollbars="none"
                         android:paddingHorizontal="14dp"
-                        android:paddingTop="14dp"
-                        android:paddingBottom="8dp">
+                        android:paddingTop="12dp"
+                        android:paddingBottom="10dp"
+                        android:scrollbars="none">
 
                         <LinearLayout
                             android:id="@+id/moodChipsContainer"
@@ -194,7 +399,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:nestedScrollingEnabled="false"
-                        android:paddingHorizontal="14dp"
+                        android:paddingHorizontal="16dp"
                         android:paddingTop="4dp" />
 
                     <TextView
@@ -203,14 +408,14 @@
                         android:layout_height="wrap_content"
                         android:gravity="center"
                         android:padding="28dp"
-                        android:text="لا توجد عطور مطابقة — جرب طلب عطرك الخاص من تبويب (عطر خاص)"
+                        android:text="لا توجد عطور مطابقة — يمكنك طلب الرائحة من تبويب (عطر خاص)"
                         android:textColor="@color/muted"
                         android:textSize="13sp"
                         android:visibility="gone" />
                 </LinearLayout>
             </androidx.core.widget.NestedScrollView>
 
-            <!-- SCREEN 2: BESPOKE CUSTOM SCENT REQUEST -->
+            <!-- SCREEN 3: BESPOKE CUSTOM SCENT REQUEST -->
             <ScrollView
                 android:id="@+id/screenCustom"
                 android:layout_width="match_parent"
@@ -221,14 +426,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="18dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_hero_dark"
                         android:orientation="vertical"
-                        android:padding="16dp">
+                        android:padding="18dp">
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -237,7 +442,7 @@
                             android:paddingHorizontal="10dp"
                             android:paddingVertical="4dp"
                             android:text="BESPOKE ATELIER"
-                            android:textColor="@color/espresso"
+                            android:textColor="@color/white"
                             android:textSize="10sp"
                             android:textStyle="bold" />
 
@@ -246,7 +451,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
                             android:text="اطلب رائحة غير معروضة"
-                            android:textColor="@color/ivory"
+                            android:textColor="@color/white"
                             android:textSize="20sp"
                             android:textStyle="bold" />
 
@@ -270,36 +475,39 @@
                         <EditText
                             android:id="@+id/etCustomScentName"
                             android:layout_width="match_parent"
-                            android:layout_height="46dp"
+                            android:layout_height="48dp"
                             android:background="@drawable/bg_input"
                             android:hint="اسم العطر أو وصف الرائحة المطلوبة *"
                             android:inputType="text"
                             android:paddingHorizontal="14dp"
-                            android:textColor="@color/espresso"
+                            android:textColor="@color/white"
+                            android:textColorHint="@color/muted"
                             android:textSize="13sp" />
 
                         <EditText
                             android:id="@+id/etCustomBrand"
                             android:layout_width="match_parent"
-                            android:layout_height="46dp"
+                            android:layout_height="48dp"
                             android:layout_marginTop="10dp"
                             android:background="@drawable/bg_input"
                             android:hint="عطر عالمي شبيه (اختياري)"
                             android:inputType="text"
                             android:paddingHorizontal="14dp"
-                            android:textColor="@color/espresso"
+                            android:textColor="@color/white"
+                            android:textColorHint="@color/muted"
                             android:textSize="13sp" />
 
                         <EditText
                             android:id="@+id/etCustomNotes"
                             android:layout_width="match_parent"
-                            android:layout_height="46dp"
+                            android:layout_height="48dp"
                             android:layout_marginTop="10dp"
                             android:background="@drawable/bg_input"
                             android:hint="النوتات المفضلة (عود، فانيليا، مسك، ورد...)"
                             android:inputType="text"
                             android:paddingHorizontal="14dp"
-                            android:textColor="@color/espresso"
+                            android:textColor="@color/white"
+                            android:textColorHint="@color/muted"
                             android:textSize="13sp" />
 
                         <TextView
@@ -307,7 +515,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
                             android:text="الحجم المطلوب:"
-                            android:textColor="@color/espresso"
+                            android:textColor="@color/gold_light"
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
@@ -323,6 +531,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="30 مل"
+                                android:textColor="@color/white"
                                 android:textSize="12sp" />
 
                             <RadioButton
@@ -332,6 +541,7 @@
                                 android:layout_marginStart="14dp"
                                 android:checked="true"
                                 android:text="50 مل"
+                                android:textColor="@color/white"
                                 android:textSize="12sp" />
 
                             <RadioButton
@@ -340,44 +550,48 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="14dp"
                                 android:text="كلاهما"
+                                android:textColor="@color/white"
                                 android:textSize="12sp" />
                         </RadioGroup>
 
                         <EditText
                             android:id="@+id/etCustomCustomerName"
                             android:layout_width="match_parent"
-                            android:layout_height="46dp"
+                            android:layout_height="48dp"
                             android:layout_marginTop="8dp"
                             android:background="@drawable/bg_input"
                             android:hint="اسمك الكامل *"
                             android:inputType="textPersonName"
                             android:paddingHorizontal="14dp"
-                            android:textColor="@color/espresso"
+                            android:textColor="@color/white"
+                            android:textColorHint="@color/muted"
                             android:textSize="13sp" />
 
                         <EditText
                             android:id="@+id/etCustomPhone"
                             android:layout_width="match_parent"
-                            android:layout_height="46dp"
+                            android:layout_height="48dp"
                             android:layout_marginTop="10dp"
                             android:background="@drawable/bg_input"
                             android:hint="رقم الواتساب / الهاتف *"
                             android:inputType="phone"
                             android:paddingHorizontal="14dp"
-                            android:textColor="@color/espresso"
+                            android:textColor="@color/white"
+                            android:textColorHint="@color/muted"
                             android:textSize="13sp" />
 
                         <EditText
                             android:id="@+id/etCustomCity"
                             android:layout_width="match_parent"
-                            android:layout_height="46dp"
+                            android:layout_height="48dp"
                             android:layout_marginTop="10dp"
                             android:background="@drawable/bg_input"
                             android:hint="المحافظة (مثال: القاهرة)"
                             android:inputType="text"
                             android:paddingHorizontal="14dp"
                             android:text="القاهرة"
-                            android:textColor="@color/espresso"
+                            android:textColor="@color/white"
+                            android:textColorHint="@color/muted"
                             android:textSize="13sp" />
 
                         <CheckBox
@@ -386,26 +600,26 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
                             android:text="تجهيز داخل الصندوق المخملي الفاخر"
-                            android:textColor="@color/espresso"
+                            android:textColor="@color/white"
                             android:textSize="12sp" />
 
                         <TextView
                             android:id="@+id/btnSubmitCustomScent"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:background="@drawable/bg_pill_dark"
+                            android:layout_marginTop="14dp"
+                            android:background="@drawable/bg_pill_gold"
                             android:gravity="center"
                             android:paddingVertical="14dp"
                             android:text="إرسال طلب العطر الخاص"
-                            android:textColor="@color/gold_light"
+                            android:textColor="@color/white"
                             android:textSize="14sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
             </ScrollView>
 
-            <!-- SCREEN 3: SHOPPING BAG & CHECKOUT -->
+            <!-- SCREEN 4: SHOPPING BAG & CHECKOUT -->
             <ScrollView
                 android:id="@+id/screenBag"
                 android:layout_width="match_parent"
@@ -416,13 +630,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="18dp">
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="حقيبة التسوق"
-                        android:textColor="@color/espresso"
+                        android:textColor="@color/white"
                         android:textSize="22sp"
                         android:textStyle="bold" />
 
@@ -430,10 +644,10 @@
                         android:id="@+id/tvEmptyBag"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="24dp"
+                        android:layout_marginTop="20dp"
                         android:background="@drawable/bg_card_luxury"
                         android:gravity="center"
-                        android:padding="28dp"
+                        android:padding="32dp"
                         android:text="حقيبتك فارغة حالياً — أضف عطرك المفضل من المعرض."
                         android:textColor="@color/muted"
                         android:textSize="14sp" />
@@ -442,17 +656,17 @@
                         android:id="@+id/rvCart"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="12dp"
                         android:nestedScrollingEnabled="false" />
 
                     <LinearLayout
                         android:id="@+id/checkoutSection"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="12dp"
                         android:background="@drawable/bg_card_luxury"
                         android:orientation="vertical"
-                        android:padding="16dp"
+                        android:padding="18dp"
                         android:visibility="gone">
 
                         <LinearLayout
@@ -475,7 +689,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="0 ج.م"
-                                android:textColor="@color/espresso"
+                                android:textColor="@color/gold_light"
                                 android:textSize="20sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -486,64 +700,74 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
                             android:text="تجهيز كهدية بالصندوق المخملي الفاخر"
-                            android:textColor="@color/espresso"
+                            android:textColor="@color/white"
                             android:textSize="12sp" />
 
                         <EditText
                             android:id="@+id/etBagGiftNote"
                             android:layout_width="match_parent"
-                            android:layout_height="44dp"
+                            android:layout_height="46dp"
                             android:layout_marginTop="6dp"
                             android:background="@drawable/bg_input"
                             android:hint="عبارة الإهداء (اختياري)"
                             android:inputType="text"
                             android:paddingHorizontal="12dp"
+                            android:textColor="@color/white"
+                            android:textColorHint="@color/muted"
                             android:textSize="12sp"
                             android:visibility="gone" />
 
                         <EditText
                             android:id="@+id/etOrderName"
                             android:layout_width="match_parent"
-                            android:layout_height="46dp"
+                            android:layout_height="48dp"
                             android:layout_marginTop="12dp"
                             android:background="@drawable/bg_input"
                             android:hint="الاسم الكامل *"
                             android:inputType="textPersonName"
                             android:paddingHorizontal="14dp"
+                            android:textColor="@color/white"
+                            android:textColorHint="@color/muted"
                             android:textSize="13sp" />
 
                         <EditText
                             android:id="@+id/etOrderPhone"
                             android:layout_width="match_parent"
-                            android:layout_height="46dp"
+                            android:layout_height="48dp"
                             android:layout_marginTop="10dp"
                             android:background="@drawable/bg_input"
                             android:hint="رقم الهاتف / واتساب *"
                             android:inputType="phone"
                             android:paddingHorizontal="14dp"
+                            android:textColor="@color/white"
+                            android:textColorHint="@color/muted"
                             android:textSize="13sp" />
 
                         <EditText
                             android:id="@+id/etOrderCity"
                             android:layout_width="match_parent"
-                            android:layout_height="46dp"
+                            android:layout_height="48dp"
                             android:layout_marginTop="10dp"
                             android:background="@drawable/bg_input"
                             android:hint="المحافظة *"
                             android:inputType="text"
                             android:paddingHorizontal="14dp"
                             android:text="القاهرة"
+                            android:textColor="@color/white"
+                            android:textColorHint="@color/muted"
                             android:textSize="13sp" />
 
                         <EditText
                             android:id="@+id/etOrderAddress"
                             android:layout_width="match_parent"
-                            android:layout_height="46dp"
+                            android:layout_height="48dp"
                             android:layout_marginTop="10dp"
                             android:background="@drawable/bg_input"
                             android:hint="العنوان التفصيلي"
                             android:inputType="textPostalAddress"
                             android:paddingHorizontal="14dp"
+                            android:textColor="@color/white"
+                            android:textColorHint="@color/muted"
                             android:textSize="13sp" />
 
                         <TextView
@@ -555,14 +779,14 @@
                             android:gravity="center"
                             android:paddingVertical="14dp"
                             android:text="تأكيد الطلب وإرسال عبر واتساب"
-                            android:textColor="@color/espresso"
+                            android:textColor="@color/white"
                             android:textSize="14sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
             </ScrollView>
 
-            <!-- SCREEN 4: BRAND, VELVET EDITION & UPDATES -->
+            <!-- SCREEN 5: ORDER TRACKING, VELVET EDITION & UPDATES -->
             <ScrollView
                 android:id="@+id/screenBrand"
                 android:layout_width="match_parent"
@@ -573,11 +797,75 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="18dp">
 
+                    <!-- Order & Custom Request Live Tracker -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:background="@drawable/bg_card_luxury"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="تتبع طلبك أو عطرك الخاص"
+                            android:textColor="@color/white"
+                            android:textSize="17sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="أدخل رقم الطلب مثل MOOD-1234 أو REQ-1234"
+                            android:textColor="@color/muted"
+                            android:textSize="12sp" />
+
+                        <EditText
+                            android:id="@+id/etTrackCode"
+                            android:layout_width="match_parent"
+                            android:layout_height="46dp"
+                            android:layout_marginTop="10dp"
+                            android:background="@drawable/bg_input"
+                            android:hint="MOOD-1234 / REQ-1234"
+                            android:inputType="textCapCharacters"
+                            android:paddingHorizontal="14dp"
+                            android:textColor="@color/white"
+                            android:textColorHint="@color/muted"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/btnTrackNow"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:background="@drawable/bg_pill_gold"
+                            android:gravity="center"
+                            android:paddingVertical="12dp"
+                            android:text="فحص حالة الطلب"
+                            android:textColor="@color/white"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvTrackResult"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:background="@drawable/bg_input"
+                            android:padding="12dp"
+                            android:textColor="@color/gold_light"
+                            android:textSize="12sp"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
+                    <!-- Velvet Edition Card -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
                         android:background="@drawable/bg_hero_dark"
                         android:orientation="vertical"
                         android:padding="16dp">
@@ -585,8 +873,9 @@
                         <ImageView
                             android:id="@+id/ivPackagingBanner"
                             android:layout_width="match_parent"
-                            android:layout_height="200dp"
+                            android:layout_height="190dp"
                             android:scaleType="centerCrop"
+                            android:src="@drawable/velvet_edition"
                             android:contentDescription="Velvet Edition" />
 
                         <TextView
@@ -607,8 +896,8 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
                             android:text="صناديق مخملية بلمسة ذهبية ولؤلؤية"
-                            android:textColor="@color/ivory"
-                            android:textSize="19sp"
+                            android:textColor="@color/white"
+                            android:textSize="18sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -617,10 +906,11 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:lineSpacingExtra="3dp"
-                            android:textColor="#CCFAF5EE"
+                            android:textColor="@color/muted"
                             android:textSize="12sp" />
                     </LinearLayout>
 
+                    <!-- WhatsApp & App Updater Card -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -633,7 +923,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="التواصل المباشر والتحديثات"
-                            android:textColor="@color/espresso"
+                            android:textColor="@color/white"
                             android:textSize="16sp"
                             android:textStyle="bold" />
 
@@ -642,7 +932,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="إصدار التطبيق الحالي: v1.0.2"
+                            android:text="إصدار التطبيق الحالي: v2.0.0"
                             android:textColor="@color/muted"
                             android:textSize="12sp" />
 
@@ -668,7 +958,7 @@
                             android:gravity="center"
                             android:paddingVertical="13dp"
                             android:text="فحص وتحديث التطبيق الآن"
-                            android:textColor="@color/espresso"
+                            android:textColor="@color/white"
                             android:textSize="13sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -676,14 +966,19 @@
             </ScrollView>
         </FrameLayout>
 
-        <!-- Native Material Bottom Navigation -->
+        <!-- Native Material 5-Tab Bottom Navigation -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#1AFFFFFF" />
+
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/bottomNav"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@color/espresso"
+            android:layout_height="68dp"
+            android:background="@color/obsidian"
             app:itemIconTint="@color/gold_light"
-            app:itemTextColor="@color/ivory"
+            app:itemTextColor="@color/white"
             app:itemActiveIndicatorStyle="@null"
             app:labelVisibilityMode="labeled"
             app:menu="@menu/bottom_nav_menu" />
@@ -694,24 +989,24 @@
         android:id="@+id/splashOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/espresso"
+        android:background="@color/obsidian"
         android:gravity="center"
         android:orientation="vertical"
         android:padding="24dp">
 
         <ImageView
-            android:layout_width="160dp"
-            android:layout_height="160dp"
-            android:src="@drawable/royal_crest"
+            android:layout_width="148dp"
+            android:layout_height="148dp"
+            android:src="@drawable/app_icon"
             android:scaleType="centerCrop"
-            android:contentDescription="MOOD Crest" />
+            android:contentDescription="MOOD Parfums" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:letterSpacing="0.18"
-            android:text="MOOD | ORIGINAL"
+            android:text="MOOD | PARFUMS"
             android:textColor="@color/gold_light"
             android:textSize="22sp"
             android:textStyle="bold" />
@@ -721,7 +1016,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="ثقة وجودة • عطور نيش أصلية"
-            android:textColor="@color/ivory"
+            android:textColor="@color/white"
             android:textSize="13sp" />
     </LinearLayout>
 </FrameLayout>

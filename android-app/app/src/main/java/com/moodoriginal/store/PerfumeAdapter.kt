@@ -78,14 +78,14 @@ class PerfumeAdapter(
 
         if (size == "30ml") {
             holder.btnSize30.setBackgroundResource(R.drawable.bg_pill_dark)
-            holder.btnSize30.setTextColor(ContextCompat.getColor(ctx, R.color.ivory))
+            holder.btnSize30.setTextColor(ContextCompat.getColor(ctx, R.color.gold_light))
             holder.btnSize50.setBackgroundResource(R.drawable.bg_size_unselected)
-            holder.btnSize50.setTextColor(ContextCompat.getColor(ctx, R.color.espresso))
+            holder.btnSize50.setTextColor(ContextCompat.getColor(ctx, R.color.white))
         } else {
             holder.btnSize50.setBackgroundResource(R.drawable.bg_pill_dark)
-            holder.btnSize50.setTextColor(ContextCompat.getColor(ctx, R.color.ivory))
+            holder.btnSize50.setTextColor(ContextCompat.getColor(ctx, R.color.gold_light))
             holder.btnSize30.setBackgroundResource(R.drawable.bg_size_unselected)
-            holder.btnSize30.setTextColor(ContextCompat.getColor(ctx, R.color.espresso))
+            holder.btnSize30.setTextColor(ContextCompat.getColor(ctx, R.color.white))
         }
 
         holder.btnSize30.setOnClickListener {

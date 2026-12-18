@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const settings = await getSiteSettings().catch(() => DEFAULT_SITE_SETTINGS);
-  const iconSrc = settings.appIconUrl || '/images/app-icon.jpg';
+  const iconSrc = settings.appIconUrl || '/images/app-icon.png';
 
   return {
     name: `${settings.brandName} — ${settings.brandTagline}`,
@@ -16,20 +16,20 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     display: 'standalone',
     dir: 'rtl',
     lang: 'ar',
-    background_color: settings.primaryColor || '#1A1310',
-    theme_color: settings.primaryColor || '#1A1310',
+    background_color: settings.primaryColor || '#0D0914',
+    theme_color: settings.primaryColor || '#0D0914',
     orientation: 'portrait',
     icons: [
       {
         src: iconSrc,
-        sizes: '512x512',
-        type: 'image/jpeg',
+        sizes: '1024x1024',
+        type: 'image/png',
         purpose: 'any',
       },
       {
         src: iconSrc,
-        sizes: '512x512',
-        type: 'image/jpeg',
+        sizes: '1024x1024',
+        type: 'image/png',
         purpose: 'maskable',
       },
     ],

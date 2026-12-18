@@ -20,6 +20,7 @@ import {
   X,
   Smartphone,
   Wand2,
+  PackageCheck,
 } from 'lucide-react';
 import type { CartItem, Perfume, SiteSettings } from '@/lib/types';
 import { PerfumeModal } from './PerfumeModal';
@@ -27,6 +28,7 @@ import { CartDrawer } from './CartDrawer';
 import { LuxurySplash } from './LuxurySplash';
 import { CustomScentSection } from './CustomScentSection';
 import { AppExperience } from './AppExperience';
+import { OrderTrackerSection } from './OrderTrackerSection';
 
 interface StorefrontAppProps {
   initialSettings: SiteSettings;
@@ -215,10 +217,12 @@ export function StorefrontApp({
       {/* Sticky Glass Header */}
       <header className="sticky top-0 z-40 bg-ivory/95 backdrop-blur-md border-b border-sand/80">
         <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
-          <a href="#top" className="flex items-center gap-2 sm:gap-3 group min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-espresso text-gold flex items-center justify-center border border-gold/45 shadow-sm shrink-0">
-              <span className="font-display text-base sm:text-lg font-bold">M</span>
-            </div>
+          <a href="#top" className="flex items-center gap-2.5 sm:gap-3 group min-w-0">
+            <img
+              src={settings.appIconUrl || '/images/app-icon.png'}
+              alt={settings.brandName}
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl object-cover border border-gold/55 shadow-sm shrink-0"
+            />
             <div className="leading-tight min-w-0">
               <span className="font-display text-sm sm:text-xl lg:text-2xl font-bold text-espresso tracking-wide block truncate">
                 {settings.brandName}
@@ -746,6 +750,9 @@ export function StorefrontApp({
       {/* Bespoke / Custom Scent Request Section */}
       <CustomScentSection settings={settings} />
 
+      {/* Order & Bespoke Scent Tracker */}
+      <OrderTrackerSection currency={settings.currency} />
+
       {/* Velvet Packaging Showcase Section */}
       {settings.packagingEnabled && (
         <section
@@ -1070,7 +1077,7 @@ export function StorefrontApp({
 
       {/* Mobile Luxury Bottom Navigation Bar */}
       <nav
-        className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-espresso/95 backdrop-blur-md border-t border-gold/30 px-2 py-2 grid grid-cols-4 gap-1 text-[11px] font-bold text-ivory/80"
+        className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0D0A16]/95 backdrop-blur-md border-t border-gold/30 px-1.5 py-2 grid grid-cols-5 gap-1 text-[10px] font-bold text-ivory/80"
         aria-label="التنقل السريع"
       >
         <a
@@ -1095,11 +1102,18 @@ export function StorefrontApp({
           <ShoppingBag className="w-4 h-4 text-gold" />
           <span>الحقيبة</span>
           {totalBagCount > 0 && (
-            <span className="absolute top-0 left-3 min-w-4 h-4 px-1 rounded-full bg-gold text-espresso text-[10px] font-extrabold flex items-center justify-center">
+            <span className="absolute top-0 left-2 min-w-4 h-4 px-1 rounded-full bg-gold text-espresso text-[10px] font-extrabold flex items-center justify-center">
               {totalBagCount}
             </span>
           )}
         </button>
+        <a
+          href="#track-order"
+          className="flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl hover:text-goldLight"
+        >
+          <PackageCheck className="w-4 h-4 text-gold" />
+          <span>تتبع</span>
+        </a>
         <a
           href={whatsappDirectUrl}
           target="_blank"
@@ -1110,7 +1124,7 @@ export function StorefrontApp({
           <span>واتساب</span>
         </a>
       </nav>
-      <div className="sm:hidden h-16 bg-espresso" />
+      <div className="sm:hidden h-16 bg-[#0D0A16]" />
 
       {/* Toast Notification */}
       {toast && (

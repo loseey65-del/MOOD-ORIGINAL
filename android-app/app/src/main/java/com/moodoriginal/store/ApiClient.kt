@@ -183,4 +183,38 @@ object ApiClient {
         if (code !in 200..299) throw RuntimeException(json.optString("error", "تعذر إرسال الطلب"))
         return json.getJSONObject("request").getString("requestCode")
     }
+
+    fun trackByCode(code: String): String {
+        val conn = (URL("${BuildConfig.STORE_URL}/api/track?code=${android.net.Uri.encode(code)}").openConnection() as HttpURLConnection).apply {
+            connectTimeout = 9000
+            readTimeout = 9000
+        }
+        val status = conn.responseCode
+        val text = (if (status in 200..299) conn.inputStream else conn.errorStream)
+            .bufferedReader().use { it.readText() }
+        conn.disconnect()
+        val json = JSONObject(text)
+        if (status !in 200..299) throw RuntimeException(json.optString("error", "لم يتم العثور على الطلب"))
+        val r = json.getJSONObject("result")
+        val label = when (r.optString("status")) {
+            "new" -> "قيد المراجعة"
+            "confirmed" -> "تم التأكيد"
+            "shipping" -> "في الطريق للتوصيل"
+            "delivered" -> "تم التسليم بنجاح"
+            "sourcing" -> "جاري تجهيز التركيبة الخاصة"
+            "ready" -> "العطر الخاص جاهز للتوصيل"
+            "contacted" -> "تم التواصل عبر واتساب"
+            "completed" -> "مكتمل"
+            "cancelled" -> "ملغي"
+            else -> r.optString("status")
+        }
+        val note = r.optString("adminNote", "")
+        return buildString {
+            append("الكود: ${r.optString("code")}\n")
+            append("الحالة: $label\n")
+            append("العميل: ${r.optString("customerName")}\n")
+            append("التفاصيل: ${r.optString("summary")}")
+            if (note.isNotEmpty()) append("\nملاحظة الإدارة: $note")
+        }
+    }
 }

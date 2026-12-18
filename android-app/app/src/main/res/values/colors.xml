@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="obsidian">#080712</color>
+    <color name="surface_dark">#131122</color>
+    <color name="surface_elevated">#1B1830</color>
+    <color name="icon_bg">#201130</color>
     <color name="espresso">#1A1310</color>
     <color name="charcoal">#261C18</color>
     <color name="ivory">#FBF7F2</color>
@@ -8,7 +12,8 @@
     <color name="gold">#C8A46D</color>
     <color name="gold_light">#DFC394</color>
     <color name="velvet">#6E1423</color>
-    <color name="muted">#6E5F56</color>
+    <color name="royal_violet">#7C5CFA</color>
+    <color name="muted">#9894B0</color>
     <color name="white">#FFFFFF</color>
-    <color name="emerald">#1B7A43</color>
+    <color name="emerald">#22C55E</color>
 </resources>

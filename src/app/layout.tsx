@@ -40,8 +40,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     icons: {
-      icon: '/images/app-icon.jpg',
-      apple: '/images/app-icon.jpg',
+      icon: '/images/app-icon.png',
+      apple: '/images/app-icon.png',
     },
     manifest: '/manifest.webmanifest',
     openGraph: {

@@ -181,13 +181,13 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   customRequestCta: 'إرسال طلب تركيب خاص',
 
   appEnabled: true,
-  appName: 'MOOD | ORIGINAL',
-  appVersion: '1.0.2',
-  appBuildNumber: 3,
+  appName: 'MOOD | PARFUMS',
+  appVersion: '2.0.0',
+  appBuildNumber: 4,
   appApkUrl: 'https://github.com/loseey65-del/MOOD-ORIGINAL/releases/latest/download/MOOD-ORIGINAL.apk',
-  appReleaseNotes: 'تطبيق MOOD الأندرويد الأصلي: تصفح فوري بدون إعادة تحميل، طلب عطور خاصة، حجز 30/50 مل، وتحديث مباشر من داخل التطبيق.',
+  appReleaseNotes: 'إصدار MOOD 2.0 الفاخر: تصميم جديد بالكامل، أيقونة موود للعطور، تتبع الطلبات، وتحسين تجربة الموبايل والأندرويد.',
   appForceUpdateBanner: false,
-  appIconUrl: '/images/app-icon.jpg',
+  appIconUrl: '/images/app-icon.png',
 };
 
 export const INITIAL_PERFUMES: Omit<Perfume, 'id' | 'createdAt' | 'updatedAt'>[] = [

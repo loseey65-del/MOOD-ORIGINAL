@@ -683,3 +683,76 @@ export async function deleteCustomScentRequest(id: string): Promise<boolean> {
   const res = await pool.query(`DELETE FROM custom_requests WHERE id = $1`, [id]);
   return (res.rowCount ?? 0) > 0;
 }
+
+export async function lookupOrderOrRequestByCode(code: string): Promise<
+  | {
+      type: 'order';
+      code: string;
+      status: string;
+      customerName: string;
+      subtotal: number;
+      createdAt: string;
+      summary: string;
+    }
+  | {
+      type: 'custom_request';
+      code: string;
+      status: string;
+      customerName: string;
+      adminNote: string;
+      createdAt: string;
+      summary: string;
+    }
+  | null
+> {
+  await ensureSchemaAndSeed();
+  const pool = getPool();
+  const normalized = code.trim().toUpperCase();
+  if (!normalized) return null;
+
+  const ordRes = await pool.query(
+    `SELECT order_code, status, customer_name, subtotal, items, created_at
+     FROM orders
+     WHERE UPPER(order_code) = $1
+     LIMIT 1`,
+    [normalized]
+  );
+  if ((ordRes.rowCount ?? 0) > 0) {
+    const r = ordRes.rows[0];
+    const items = Array.isArray(r.items) ? r.items : [];
+    const summary = items
+      .map((i: { name?: string; sizeLabel?: string; qty?: number }) => `${i.name || ''} (${i.sizeLabel || ''}) × ${i.qty || 1}`)
+      .join(' • ');
+    return {
+      type: 'order',
+      code: String(r.order_code),
+      status: String(r.status),
+      customerName: String(r.customer_name),
+      subtotal: Number(r.subtotal || 0),
+      createdAt: new Date(String(r.created_at)).toISOString(),
+      summary,
+    };
+  }
+
+  const reqRes = await pool.query(
+    `SELECT request_code, status, customer_name, scent_name, preferred_size, admin_note, created_at
+     FROM custom_requests
+     WHERE UPPER(request_code) = $1
+     LIMIT 1`,
+    [normalized]
+  );
+  if ((reqRes.rowCount ?? 0) > 0) {
+    const r = reqRes.rows[0];
+    return {
+      type: 'custom_request',
+      code: String(r.request_code),
+      status: String(r.status),
+      customerName: String(r.customer_name),
+      adminNote: String(r.admin_note || ''),
+      createdAt: new Date(String(r.created_at)).toISOString(),
+      summary: `${String(r.scent_name)} (${String(r.preferred_size)})`,
+    };
+  }
+
+  return null;
+}

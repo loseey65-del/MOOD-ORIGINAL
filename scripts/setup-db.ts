@@ -1,6 +1,6 @@
 import { readFileSync } from 'fs';
 import path from 'path';
-import { ensureSchemaAndSeed, getPerfumes, getSiteSettings } from '../src/lib/db';
+import { ensureSchemaAndSeed, getPerfumes, getSiteSettings, updateSiteSettings } from '../src/lib/db';
 
 // Load .env manually when run via tsx CLI
 function loadEnv() {
@@ -28,6 +28,18 @@ async function main() {
   loadEnv();
   console.log('Connecting to Supabase PostgreSQL...');
   await ensureSchemaAndSeed(true);
+  const currentSettings = await getSiteSettings();
+  if (currentSettings.appIconUrl !== '/images/app-icon.png' || currentSettings.appBuildNumber < 4) {
+    await updateSiteSettings({
+      ...currentSettings,
+      appName: 'MOOD | PARFUMS',
+      appVersion: '2.0.0',
+      appBuildNumber: 4,
+      appIconUrl: '/images/app-icon.png',
+      appReleaseNotes:
+        'إصدار MOOD 2.0 الفاخر: أيقونة موود للعطور، تصميم عالمي متكامل، تتبع الطلبات، وتطبيق مستقل للإدارة.',
+    });
+  }
   const settings = await getSiteSettings();
   const perfumes = await getPerfumes();
   console.log(`Database setup complete!`);

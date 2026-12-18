@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/admin_nav_dash"
+        android:icon="@drawable/ic_store"
+        android:title="الرئيسية" />
+    <item
+        android:id="@+id/admin_nav_orders"
+        android:icon="@drawable/ic_bag"
+        android:title="الطلبات" />
+    <item
+        android:id="@+id/admin_nav_custom"
+        android:icon="@drawable/ic_wand"
+        android:title="عطر خاص" />
+    <item
+        android:id="@+id/admin_nav_catalog"
+        android:icon="@drawable/ic_catalog"
+        android:title="العطور" />
+    <item
+        android:id="@+id/admin_nav_settings"
+        android:icon="@drawable/ic_crown"
+        android:title="التحكم" />
+</menu>
