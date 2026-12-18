@@ -71,6 +71,13 @@ export function StorefrontApp({
   );
   const [cart, setCart] = useState<CartItem[]>([]);
   const [toast, setToast] = useState<string>('');
+  const [isAndroidApp, setIsAndroidApp] = useState(false);
+
+  useEffect(() => {
+    if (typeof navigator !== 'undefined' && navigator.userAgent.includes('MOODAndroidApp')) {
+      setIsAndroidApp(true);
+    }
+  }, []);
 
   // Load saved bag from localStorage
   useEffect(() => {
@@ -193,37 +200,37 @@ export function StorefrontApp({
   } as React.CSSProperties;
 
   return (
-    <div style={themeVars} className="min-h-screen bg-ivory text-espresso">
+    <div style={themeVars} className="min-h-screen w-full overflow-x-clip bg-ivory text-espresso">
       <LuxurySplash settings={settings} />
 
-      {/* Announcement Bar */}
-      {settings.announcementEnabled && settings.announcementText && (
-        <div className="bg-espresso text-ivory text-[11px] sm:text-xs py-2.5 px-4 text-center border-b border-gold/25">
-          <p className="font-medium tracking-wide max-w-5xl mx-auto">
+      {/* Announcement Bar (slim & clipped on mobile, hidden inside native app) */}
+      {!isAndroidApp && settings.announcementEnabled && settings.announcementText && (
+        <div className="bg-espresso text-ivory text-[11px] sm:text-xs py-2 px-3 text-center border-b border-gold/25">
+          <p className="font-medium tracking-wide max-w-5xl mx-auto truncate">
             {settings.announcementText}
           </p>
         </div>
       )}
 
       {/* Sticky Glass Header */}
-      <header className="sticky top-0 z-40 bg-ivory/90 backdrop-blur-md border-b border-sand/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 sm:h-20 flex items-center justify-between gap-4">
-          <a href="#top" className="flex items-center gap-3 group shrink-0">
-            <div className="w-10 h-10 rounded-2xl bg-espresso text-gold flex items-center justify-center border border-gold/45 shadow-sm group-hover:scale-105 transition">
-              <span className="font-display text-lg font-bold">M</span>
+      <header className="sticky top-0 z-40 bg-ivory/95 backdrop-blur-md border-b border-sand/80">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
+          <a href="#top" className="flex items-center gap-2 sm:gap-3 group min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-espresso text-gold flex items-center justify-center border border-gold/45 shadow-sm shrink-0">
+              <span className="font-display text-base sm:text-lg font-bold">M</span>
             </div>
-            <div className="leading-tight">
-              <span className="font-display text-lg sm:text-2xl font-bold text-espresso tracking-wide block">
+            <div className="leading-tight min-w-0">
+              <span className="font-display text-sm sm:text-xl lg:text-2xl font-bold text-espresso tracking-wide block truncate">
                 {settings.brandName}
               </span>
-              <span className="block text-[11px] text-muted font-medium">
+              <span className="block text-[10px] sm:text-[11px] text-muted font-medium truncate">
                 {settings.brandTagline}
               </span>
             </div>
           </a>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-charcoal">
+          <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-charcoal shrink-0">
             <a href="#collection" className="hover:text-gold transition">
               التشكيلة
             </a>
@@ -248,16 +255,16 @@ export function StorefrontApp({
           </nav>
 
           {/* Header Actions */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            {settings.appEnabled && (
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            {!isAndroidApp && settings.appEnabled && (
               <button
                 type="button"
                 onClick={() => setAppModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full border border-gold/55 bg-cream/90 text-espresso text-[11px] sm:text-xs font-bold hover:bg-gold/25 transition cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-gold/55 bg-cream/90 text-espresso text-xs font-bold hover:bg-gold/25 transition cursor-pointer"
                 aria-label="تحميل تطبيق الأندرويد"
               >
                 <Smartphone className="w-3.5 h-3.5 text-gold shrink-0" />
-                <span className="hidden xs:inline sm:inline">التطبيق APK</span>
+                <span>التطبيق APK</span>
               </button>
             )}
 
@@ -265,7 +272,7 @@ export function StorefrontApp({
               href={whatsappDirectUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-sand bg-cream/70 text-espresso text-xs font-bold hover:border-gold transition"
+              className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-sand bg-cream/70 text-espresso text-xs font-bold hover:border-gold transition"
             >
               <MessageCircle className="w-3.5 h-3.5 text-gold" />
               <span>واتساب</span>
@@ -274,13 +281,13 @@ export function StorefrontApp({
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              className="relative inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-espresso text-ivory text-xs sm:text-sm font-bold hover:bg-charcoal transition cursor-pointer shadow-sm"
+              className="relative inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full bg-espresso text-ivory text-xs sm:text-sm font-bold hover:bg-charcoal transition cursor-pointer shadow-sm"
               aria-label="فتح حقيبة التسوق"
             >
               <ShoppingBag className="w-4 h-4 text-goldLight" />
               <span className="hidden sm:inline">الحقيبة</span>
               {totalBagCount > 0 && (
-                <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-gold text-espresso text-xs font-extrabold">
+                <span className="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-gold text-espresso text-[11px] font-extrabold">
                   {totalBagCount}
                 </span>
               )}
@@ -289,10 +296,10 @@ export function StorefrontApp({
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="lg:hidden w-10 h-10 rounded-full border border-sand bg-cream/70 flex items-center justify-center text-espresso cursor-pointer"
+              className="lg:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-sand bg-cream/70 flex items-center justify-center text-espresso cursor-pointer"
               aria-label="القائمة"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? <X className="w-4 h-4 sm:w-5 sm:h-5" /> : <Menu className="w-4 h-4 sm:w-5 sm:h-5" />}
             </button>
           </div>
         </div>
@@ -332,7 +339,7 @@ export function StorefrontApp({
             >
               معاييرنا
             </a>
-            {settings.appEnabled && (
+            {!isAndroidApp && settings.appEnabled && (
               <button
                 type="button"
                 onClick={() => {
@@ -362,17 +369,53 @@ export function StorefrontApp({
         id="top"
         className="relative overflow-hidden bg-espresso text-ivory luxury-grain"
       >
-        <div className="pointer-events-none absolute -top-28 -right-24 w-96 h-96 rounded-full bg-gold/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 -left-24 w-[28rem] h-[28rem] rounded-full bg-velvet/30 blur-3xl" />
+        <div className="pointer-events-none absolute -top-28 -right-24 w-80 h-80 rounded-full bg-gold/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 -left-24 w-96 h-96 rounded-full bg-velvet/30 blur-3xl" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center relative z-10">
-          <div className="lg:col-span-7 space-y-6 text-center lg:text-right">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-gold/35 bg-charcoal/80 text-goldLight text-xs sm:text-sm">
-              <span className="w-2 h-2 rounded-full bg-gold" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-16 lg:py-22 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center relative z-10">
+          {/* Hero Showcase Visual (shown cleanly at top on mobile too) */}
+          <div className="lg:col-span-5 lg:order-2 flex justify-center">
+            <div className="relative w-full max-w-[270px] sm:max-w-sm rounded-3xl bg-gradient-to-b from-charcoal via-espresso to-charcoal border border-gold/40 p-3.5 sm:p-6 shadow-2xl">
+              <div className="flex items-center justify-between text-[10px] sm:text-xs text-goldLight/90 mb-2.5 sm:mb-4">
+                <span className="font-display tracking-widest uppercase">
+                  {settings.brandName}
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-velvet/85 text-ivory border border-gold/35 font-semibold">
+                  {settings.heroCardBadge}
+                </span>
+              </div>
+
+              <div className="relative aspect-[4/4.6] sm:aspect-[3/4] w-full rounded-2xl overflow-hidden border border-gold/25 bg-espresso">
+                <img
+                  src={settings.heroImageUrl || '/images/hero-noir.jpg'}
+                  alt={settings.brandName}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-espresso/85 via-transparent to-transparent" />
+                <div className="absolute bottom-3 right-3 left-3 flex items-end justify-between gap-2">
+                  <div>
+                    <h2 className="font-editorial text-xl sm:text-2xl text-ivory font-bold">
+                      {settings.heroCardTitle}
+                    </h2>
+                    <p className="text-[11px] sm:text-xs text-ivory/80">
+                      {settings.heroCardSubtitle}
+                    </p>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full bg-gold text-espresso text-[11px] font-extrabold shrink-0">
+                    30 / 50 مل
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 lg:order-1 space-y-4 sm:space-y-6 text-center lg:text-right">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-gold/35 bg-charcoal/80 text-goldLight text-[11px] sm:text-sm">
+              <span className="w-1.5 h-1.5 rounded-full bg-gold" />
               <span>{settings.heroBadge}</span>
             </div>
 
-            <h1 className="font-editorial text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.2] text-ivory">
+            <h1 className="font-editorial text-3xl sm:text-5xl lg:text-6xl font-bold leading-[1.22] text-ivory">
               {settings.heroTitle}{' '}
               <span className="text-goldLight">{settings.heroHighlight}</span>
             </h1>
@@ -381,91 +424,49 @@ export function StorefrontApp({
               {settings.heroSubtitle}
             </p>
 
-            {/* Quick Size Highlights */}
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 text-xs">
-              <span className="px-3.5 py-1.5 rounded-full bg-ivory/10 border border-gold/30 text-goldLight font-semibold">
-                عبوات 30 مل و 50 مل
-              </span>
-              <span className="px-3.5 py-1.5 rounded-full bg-ivory/10 border border-gold/30 text-ivory/90 font-semibold">
-                تغليف مخملي فاخر للهدايا
-              </span>
-              <span className="px-3.5 py-1.5 rounded-full bg-ivory/10 border border-gold/30 text-ivory/90 font-semibold">
-                شحن لجميع المحافظات
-              </span>
-            </div>
+            {/* Clean Inline Specs */}
+            <p className="text-xs sm:text-sm text-goldLight/90 font-semibold">
+              أحجام 30 مل و 50 مل • تغليف مخملي فاخر • شحن لجميع المحافظات
+            </p>
 
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-4 pt-2">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3.5 pt-1">
               <a
                 href="#collection"
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-gold text-espresso font-extrabold text-sm sm:text-base hover:bg-goldLight transition shadow-xl shadow-gold/15"
+                className="inline-flex items-center justify-center gap-2 px-4 sm:px-7 py-3 sm:py-3.5 rounded-full bg-gold text-espresso font-extrabold text-xs sm:text-base hover:bg-goldLight transition shadow-xl shadow-gold/15"
               >
                 <span>{settings.heroPrimaryCta}</span>
-              </a>
-
-              <a
-                href={whatsappDirectUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full border border-gold/50 bg-charcoal/80 text-ivory font-semibold text-sm sm:text-base hover:border-gold hover:text-goldLight transition"
-              >
-                <MessageCircle className="w-4 h-4 text-goldLight" />
-                <span>{settings.heroSecondaryCta}</span>
               </a>
 
               {settings.customRequestEnabled && (
                 <a
                   href="#custom-scent"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full border border-gold/30 bg-velvet/70 text-ivory font-semibold text-sm hover:bg-velvet transition"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 sm:px-6 py-3 sm:py-3.5 rounded-full border border-gold/40 bg-velvet/80 text-ivory font-bold text-xs sm:text-base hover:bg-velvet transition"
                 >
-                  <Wand2 className="w-4 h-4 text-goldLight" />
+                  <Wand2 className="w-3.5 h-3.5 text-goldLight shrink-0" />
                   <span>اطلب عطرك الخاص</span>
                 </a>
               )}
 
-              {settings.appEnabled && (
+              <a
+                href={whatsappDirectUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-3 sm:py-3.5 rounded-full border border-gold/45 bg-charcoal/80 text-ivory font-semibold text-xs sm:text-base hover:border-gold hover:text-goldLight transition"
+              >
+                <MessageCircle className="w-4 h-4 text-goldLight" />
+                <span>{settings.heroSecondaryCta}</span>
+              </a>
+
+              {!isAndroidApp && settings.appEnabled && (
                 <button
                   type="button"
                   onClick={() => setAppModalOpen(true)}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full border border-gold/40 bg-ivory/10 text-goldLight font-semibold text-sm hover:bg-gold hover:text-espresso transition cursor-pointer"
+                  className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full border border-gold/35 bg-ivory/10 text-goldLight font-semibold text-xs sm:text-sm hover:bg-gold hover:text-espresso transition cursor-pointer"
                 >
                   <Smartphone className="w-4 h-4" />
-                  <span>تحميل تطبيق الأندرويد</span>
+                  <span>تحميل تطبيق الأندرويد (APK)</span>
                 </button>
               )}
-            </div>
-          </div>
-
-          {/* Hero Showcase Visual */}
-          <div className="lg:col-span-5 flex justify-center">
-            <div className="relative w-full max-w-sm rounded-3xl bg-gradient-to-b from-charcoal via-espresso to-charcoal border border-gold/40 p-5 sm:p-6 shadow-2xl">
-              <div className="flex items-center justify-between text-xs text-goldLight/90 mb-4">
-                <span className="font-display tracking-widest uppercase">
-                  {settings.brandName}
-                </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-velvet/80 text-ivory border border-gold/35 font-semibold">
-                  {settings.heroCardBadge}
-                </span>
-              </div>
-
-              <div className="relative aspect-[3/4] w-full rounded-2xl overflow-hidden border border-gold/25 bg-espresso">
-                <img
-                  src={settings.heroImageUrl || '/images/hero-noir.jpg'}
-                  alt={settings.brandName}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-espresso/85 via-transparent to-transparent" />
-                <div className="absolute bottom-3.5 right-3.5 left-3.5 flex items-end justify-between gap-2">
-                  <div>
-                    <h2 className="font-editorial text-2xl text-ivory font-bold">
-                      {settings.heroCardTitle}
-                    </h2>
-                    <p className="text-xs text-ivory/80">{settings.heroCardSubtitle}</p>
-                  </div>
-                  <span className="px-3 py-1 rounded-full bg-gold text-espresso text-xs font-extrabold shrink-0">
-                    30 / 50 مل
-                  </span>
-                </div>
-              </div>
             </div>
           </div>
         </div>
@@ -514,8 +515,8 @@ export function StorefrontApp({
           </div>
 
           {/* Search & Filters */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="relative flex-1 sm:flex-initial min-w-[210px]">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 w-full lg:w-auto">
+            <div className="relative col-span-2 sm:flex-initial sm:min-w-[220px]">
               <Search className="w-4 h-4 text-muted absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
@@ -529,7 +530,7 @@ export function StorefrontApp({
             <select
               value={activeCategory}
               onChange={(e) => setActiveCategory(e.target.value)}
-              className="rounded-full border border-sand bg-cream/70 px-4 py-2.5 text-xs sm:text-sm font-semibold text-espresso focus:outline-none focus:border-gold cursor-pointer"
+              className="w-full sm:w-auto rounded-full border border-sand bg-cream/70 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold text-espresso focus:outline-none focus:border-gold cursor-pointer"
               aria-label="تصفية حسب الفئة"
             >
               <option value="الكل">جميع الفئات</option>
@@ -540,14 +541,14 @@ export function StorefrontApp({
               ))}
             </select>
 
-            <div className="relative flex items-center">
+            <div className="relative flex items-center w-full sm:w-auto">
               <SlidersHorizontal className="w-3.5 h-3.5 text-muted absolute right-3.5 pointer-events-none" />
               <select
                 value={sortBy}
                 onChange={(e) =>
                   setSortBy(e.target.value as 'featured' | 'price-asc' | 'price-desc')
                 }
-                className="rounded-full border border-sand bg-cream/70 pr-9 pl-4 py-2.5 text-xs sm:text-sm font-semibold text-espresso focus:outline-none focus:border-gold cursor-pointer"
+                className="w-full sm:w-auto rounded-full border border-sand bg-cream/70 pr-9 pl-3.5 py-2.5 text-xs sm:text-sm font-semibold text-espresso focus:outline-none focus:border-gold cursor-pointer"
                 aria-label="ترتيب العطور"
               >
                 <option value="featured">الترتيب الموصى به</option>
