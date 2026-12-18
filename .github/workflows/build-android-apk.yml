@@ -25,10 +25,27 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Prepare Android launcher icon (PNG)
+      - name: Prepare Android launcher icons (all densities)
         run: |
-          mkdir -p android-app/app/src/main/res/mipmap-xxxhdpi
-          python3 -c "from PIL import Image; img = Image.open('public/images/app-icon.jpg').convert('RGBA').resize((512, 512)); img.save('android-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png')" || cp public/images/app-icon.jpg android-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher.jpg
+          python3 - << 'EOF'
+          import os
+          from PIL import Image
+
+          src = Image.open('public/images/app-icon.jpg').convert('RGBA')
+          densities = {
+              'mipmap-mdpi': 48,
+              'mipmap-hdpi': 72,
+              'mipmap-xhdpi': 96,
+              'mipmap-xxhdpi': 144,
+              'mipmap-xxxhdpi': 192,
+          }
+          for folder, size in densities.items():
+              out_dir = os.path.join('android-app/app/src/main/res', folder)
+              os.makedirs(out_dir, exist_ok=True)
+              resized = src.resize((size, size), Image.Resampling.LANCZOS)
+              resized.save(os.path.join(out_dir, 'ic_launcher.png'))
+              resized.save(os.path.join(out_dir, 'ic_launcher_round.png'))
+          EOF
 
       - name: Accept Android SDK licenses
         run: |

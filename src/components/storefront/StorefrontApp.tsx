@@ -253,10 +253,11 @@ export function StorefrontApp({
               <button
                 type="button"
                 onClick={() => setAppModalOpen(true)}
-                className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-gold/50 bg-cream/80 text-espresso text-xs font-bold hover:bg-gold/20 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full border border-gold/55 bg-cream/90 text-espresso text-[11px] sm:text-xs font-bold hover:bg-gold/25 transition cursor-pointer"
+                aria-label="تحميل تطبيق الأندرويد"
               >
-                <Smartphone className="w-3.5 h-3.5 text-gold" />
-                <span>تطبيق الأندرويد</span>
+                <Smartphone className="w-3.5 h-3.5 text-gold shrink-0" />
+                <span className="hidden xs:inline sm:inline">التطبيق APK</span>
               </button>
             )}
 
@@ -419,6 +420,17 @@ export function StorefrontApp({
                   <Wand2 className="w-4 h-4 text-goldLight" />
                   <span>اطلب عطرك الخاص</span>
                 </a>
+              )}
+
+              {settings.appEnabled && (
+                <button
+                  type="button"
+                  onClick={() => setAppModalOpen(true)}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full border border-gold/40 bg-ivory/10 text-goldLight font-semibold text-sm hover:bg-gold hover:text-espresso transition cursor-pointer"
+                >
+                  <Smartphone className="w-4 h-4" />
+                  <span>تحميل تطبيق الأندرويد</span>
+                </button>
               )}
             </div>
           </div>

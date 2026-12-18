@@ -7,14 +7,20 @@ import {
   RefreshCw,
   Sparkles,
   X,
-  CheckCircle2,
   ShieldCheck,
 } from 'lucide-react';
 import type { SiteSettings } from '@/lib/types';
 
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+interface MoodAndroidBridge {
+  downloadAndInstallUpdate: (apkUrl: string) => void;
+  getVersionCode?: () => number;
+  getVersionName?: () => string;
+}
+
+declare global {
+  interface Window {
+    MoodAndroid?: MoodAndroidBridge;
+  }
 }
 
 interface AppExperienceProps {
@@ -30,41 +36,34 @@ export function AppExperience({
   modalOpen,
   onCloseModal,
 }: AppExperienceProps) {
-  const [deferredPrompt, setDeferredPrompt] =
-    useState<BeforeInstallPromptEvent | null>(null);
-  const [isStandalone, setIsStandalone] = useState(false);
+  const [isInsideAndroidApp, setIsInsideAndroidApp] = useState(false);
   const [showUpdateBanner, setShowUpdateBanner] = useState(false);
-  const [installingPwa, setInstallingPwa] = useState(false);
-  const [pwaInstalledMsg, setPwaInstalledMsg] = useState(false);
 
   useEffect(() => {
-    // Register PWA Service Worker
-    if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {
-        // ignore SW errors
-      });
+    if (typeof window === 'undefined') return;
+
+    const ua = navigator.userAgent || '';
+    const match = ua.match(/MOODAndroidApp\/(\d+)/);
+    const nativeApp = Boolean(match || window.MoodAndroid);
+    setIsInsideAndroidApp(nativeApp);
+
+    const latestBuild = Number(settings.appBuildNumber || 1);
+    const installedBuild = match
+      ? Number(match[1])
+      : window.MoodAndroid?.getVersionCode
+      ? Number(window.MoodAndroid.getVersionCode())
+      : 0;
+
+    if (nativeApp && installedBuild > 0) {
+      if (latestBuild > installedBuild || settings.appForceUpdateBanner) {
+        setShowUpdateBanner(true);
+      }
+      return;
     }
 
-    // Detect if running inside installed app / standalone PWA / Android WebView
-    const standalone =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      Boolean((window.navigator as any).standalone) ||
-      navigator.userAgent.includes('MOODAndroidApp');
-    setIsStandalone(standalone);
-
-    const onBeforeInstall = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
-    };
-    window.addEventListener('beforeinstallprompt', onBeforeInstall);
-
-    // Check if an admin-pushed update exists
     try {
-      const latestBuild = Number(settings.appBuildNumber || 1);
       const savedBuildRaw = localStorage.getItem(SEEN_BUILD_KEY);
       const savedBuild = savedBuildRaw ? Number(savedBuildRaw) : 0;
-
       if (!savedBuildRaw) {
         localStorage.setItem(SEEN_BUILD_KEY, String(latestBuild));
         if (settings.appForceUpdateBanner) setShowUpdateBanner(true);
@@ -74,40 +73,19 @@ export function AppExperience({
     } catch {
       // ignore
     }
-
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
-    };
   }, [settings.appBuildNumber, settings.appForceUpdateBanner]);
 
-  async function handleInstallPwa() {
-    if (!deferredPrompt) return;
-    setInstallingPwa(true);
-    try {
-      await deferredPrompt.prompt();
-      const choice = await deferredPrompt.userChoice;
-      if (choice.outcome === 'accepted') {
-        setPwaInstalledMsg(true);
-        setDeferredPrompt(null);
-      }
-    } finally {
-      setInstallingPwa(false);
-    }
-  }
-
-  function handleDownloadUpdate() {
+  function triggerApkDownload(apkUrl: string) {
     try {
       localStorage.setItem(SEEN_BUILD_KEY, String(settings.appBuildNumber || 1));
     } catch {
       // ignore
     }
-    if (settings.appApkUrl) {
-      window.open(settings.appApkUrl, '_blank', 'noopener,noreferrer');
-    }
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then((regs) => {
-        regs.forEach((r) => r.update());
-      });
+
+    if (window.MoodAndroid?.downloadAndInstallUpdate) {
+      window.MoodAndroid.downloadAndInstallUpdate(apkUrl);
+    } else if (apkUrl) {
+      window.open(apkUrl, '_blank', 'noopener,noreferrer');
     }
     setShowUpdateBanner(false);
   }
@@ -122,6 +100,10 @@ export function AppExperience({
   }
 
   if (!settings.appEnabled) return null;
+
+  const apkDownloadUrl =
+    settings.appApkUrl ||
+    'https://github.com/loseey65-del/MOOD-ORIGINAL/releases/latest/download/MOOD-ORIGINAL.apk';
 
   return (
     <>
@@ -163,26 +145,19 @@ export function AppExperience({
           <div className="mt-3.5 flex items-center gap-2">
             <button
               type="button"
-              onClick={handleDownloadUpdate}
+              onClick={() => triggerApkDownload(apkDownloadUrl)}
               className="flex-1 py-2.5 px-4 rounded-full bg-gold text-espresso text-xs font-extrabold hover:bg-goldLight transition flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
-              <span>تحميل التحديث الآن</span>
+              <span>
+                {isInsideAndroidApp ? 'تحميل وتثبيت التحديث الآن' : 'تحميل التحديث (APK)'}
+              </span>
             </button>
-            {isStandalone && (
-              <button
-                type="button"
-                onClick={() => window.location.reload()}
-                className="px-4 py-2.5 rounded-full border border-gold/40 text-xs font-bold text-goldLight hover:bg-ivory/10 cursor-pointer"
-              >
-                تحديث الواجهة
-              </button>
-            )}
           </div>
         </div>
       )}
 
-      {/* Android App Showcase & Download Modal */}
+      {/* Android APK Showcase & Direct Download Modal */}
       {modalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-espresso/80 backdrop-blur-sm"
@@ -215,13 +190,14 @@ export function AppExperience({
                 <div className="space-y-1.5">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/15 border border-gold/35 text-goldLight text-[11px] font-bold">
                     <Smartphone className="w-3.5 h-3.5" />
-                    <span>تطبيق الأندرويد الرسمي • v{settings.appVersion}</span>
+                    <span>تطبيق أندرويد رسمي (APK) • v{settings.appVersion}</span>
                   </div>
                   <h3 className="font-editorial text-3xl font-bold text-ivory">
                     تطبيق {settings.appName}
                   </h3>
                   <p className="text-xs sm:text-sm text-ivory/75">
-                    تجربة تسوق فاخرة وسريعة على هاتفك مع إشعارات التحديث الفوري.
+                    ثبّت التطبيق الرسمي على هاتفك الأندرويد مع شاشة دخول فاخرة وإشعارات تحديث
+                    فورية من داخل التطبيق.
                   </p>
                 </div>
               </div>
@@ -229,56 +205,29 @@ export function AppExperience({
               <div className="rounded-2xl bg-charcoal/80 border border-gold/25 p-4 space-y-2 text-xs text-ivory/85">
                 <p className="font-bold text-goldLight flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>ما الجديد في الإصدار {settings.appVersion}:</span>
+                  <span>مميزات الإصدار v{settings.appVersion}:</span>
                 </p>
                 <p className="leading-relaxed">{settings.appReleaseNotes}</p>
               </div>
 
-              {pwaInstalledMsg && (
-                <div className="p-3 rounded-2xl bg-emerald-950/70 border border-emerald-500/40 text-emerald-200 text-xs font-bold flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>تم بدء تثبيت التطبيق على شاشة هاتفك بنجاح!</span>
-                </div>
-              )}
+              <button
+                type="button"
+                onClick={() => triggerApkDownload(apkDownloadUrl)}
+                className="w-full py-4 px-5 rounded-full bg-gold text-espresso font-extrabold text-sm hover:bg-goldLight transition flex items-center justify-center gap-2 shadow-xl cursor-pointer"
+              >
+                <Download className="w-4 h-4" />
+                <span>تحميل تطبيق الأندرويد المباشر (MOOD-ORIGINAL.apk)</span>
+              </button>
 
-              <div className="space-y-3">
-                {settings.appApkUrl && (
-                  <a
-                    href={settings.appApkUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-3.5 px-5 rounded-full bg-gold text-espresso font-extrabold text-sm hover:bg-goldLight transition flex items-center justify-center gap-2 shadow-xl"
-                  >
-                    <Download className="w-4 h-4" />
-                    <span>تحميل ملف الأندرويد المباشر (APK)</span>
-                  </a>
-                )}
-
-                {deferredPrompt ? (
-                  <button
-                    type="button"
-                    disabled={installingPwa}
-                    onClick={handleInstallPwa}
-                    className="w-full py-3.5 px-5 rounded-full border border-gold/50 bg-charcoal text-goldLight font-bold text-sm hover:bg-gold/15 transition flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <Smartphone className="w-4 h-4" />
-                    <span>تثبيت فوري كتطبيق على الهاتف (بدون انتظار)</span>
-                  </button>
-                ) : (
-                  <div className="rounded-2xl bg-ivory/5 border border-ivory/10 p-3.5 text-[11px] text-ivory/75 leading-relaxed">
-                    <strong className="text-goldLight block mb-1">
-                      ميزة التثبيت السريع من المتصفح:
-                    </strong>
-                    من متصفح Chrome على الأندرويد اضغط على القائمة (⋮) ثم اختر{' '}
-                    <strong>&ldquo;تثبيت التطبيق / Install app&rdquo;</strong> ليظهر بالأيقونة
-                    الذهبية الفاخرة على شاشة هاتفك فوراً.
-                  </div>
-                )}
+              <div className="rounded-2xl bg-ivory/5 border border-ivory/10 p-3.5 text-[11px] text-ivory/75 leading-relaxed">
+                بعد اكتمال تحميل ملف <span className="font-mono text-goldLight">MOOD-ORIGINAL.apk</span>{' '}
+                افتحه واضغط <strong>تثبيت (Install)</strong> ليظهر بالأيقونة الذهبية على هاتفك،
+                وعند نزول أي تحديث مستقبلاً سيصلك تنبيه تلقائي للتحميل من داخل التطبيق مباشرة.
               </div>
 
               <div className="flex items-center justify-center gap-2 text-[11px] text-ivory/60 pt-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-gold" />
-                <span>نسخة آمنة وموثقة • تحديث تلقائي متزامن مع المتجر</span>
+                <span>نسخة أندرويد رسمية آمنة • تحديث مباشر من لوحة التحكم</span>
               </div>
             </div>
           </div>
