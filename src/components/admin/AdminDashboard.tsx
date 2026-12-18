@@ -11,10 +11,17 @@ import {
   LayoutTemplate,
   KeyRound,
   Loader2,
+  Wand2,
 } from 'lucide-react';
-import type { OrderRecord, Perfume, SiteSettings } from '@/lib/types';
+import type {
+  CustomScentRequest,
+  OrderRecord,
+  Perfume,
+  SiteSettings,
+} from '@/lib/types';
 import { PerfumesManager } from './PerfumesManager';
 import { OrdersManager } from './OrdersManager';
+import { CustomRequestsManager } from './CustomRequestsManager';
 import { SiteContentEditor } from './SiteContentEditor';
 
 interface AdminDashboardProps {
@@ -22,6 +29,7 @@ interface AdminDashboardProps {
   initialSettings: SiteSettings;
   initialPerfumes: Perfume[];
   initialOrders: OrderRecord[];
+  initialCustomRequests: CustomScentRequest[];
 }
 
 export function AdminDashboard({
@@ -29,6 +37,7 @@ export function AdminDashboard({
   initialSettings,
   initialPerfumes,
   initialOrders,
+  initialCustomRequests,
 }: AdminDashboardProps) {
   const [authenticated, setAuthenticated] = useState(initialAuthenticated);
   const [password, setPassword] = useState('');
@@ -38,9 +47,12 @@ export function AdminDashboard({
   const [settings, setSettings] = useState<SiteSettings>(initialSettings);
   const [perfumes, setPerfumes] = useState<Perfume[]>(initialPerfumes);
   const [orders, setOrders] = useState<OrderRecord[]>(initialOrders);
-  const [activeTab, setActiveTab] = useState<'perfumes' | 'orders' | 'cms' | 'security'>(
-    'perfumes'
+  const [customRequests, setCustomRequests] = useState<CustomScentRequest[]>(
+    initialCustomRequests
   );
+  const [activeTab, setActiveTab] = useState<
+    'perfumes' | 'orders' | 'custom_requests' | 'cms' | 'security'
+  >('perfumes');
 
   // Password change state
   const [currentPassword, setCurrentPassword] = useState('');
@@ -48,10 +60,11 @@ export function AdminDashboard({
   const [pwdMessage, setPwdMessage] = useState('');
 
   async function refreshAll() {
-    const [sRes, pRes, oRes] = await Promise.all([
+    const [sRes, pRes, oRes, cRes] = await Promise.all([
       fetch('/api/admin/settings'),
       fetch('/api/admin/perfumes'),
       fetch('/api/orders'),
+      fetch('/api/custom-requests'),
     ]);
     if (sRes.ok) {
       const sData = (await sRes.json()) as { settings: SiteSettings };
@@ -64,6 +77,10 @@ export function AdminDashboard({
     if (oRes.ok) {
       const oData = (await oRes.json()) as { orders: OrderRecord[] };
       setOrders(oData.orders);
+    }
+    if (cRes.ok) {
+      const cData = (await cRes.json()) as { requests: CustomScentRequest[] };
+      setCustomRequests(cData.requests);
     }
   }
 
@@ -187,6 +204,7 @@ export function AdminDashboard({
   }
 
   const newOrdersCount = orders.filter((o) => o.status === 'new').length;
+  const newCustomCount = customRequests.filter((r) => r.status === 'new').length;
 
   return (
     <div className="min-h-screen bg-cream/60 text-espresso">
@@ -264,6 +282,24 @@ export function AdminDashboard({
 
           <button
             type="button"
+            onClick={() => setActiveTab('custom_requests')}
+            className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
+              activeTab === 'custom_requests'
+                ? 'bg-espresso text-ivory'
+                : 'text-espresso hover:bg-cream'
+            }`}
+          >
+            <Wand2 className="w-4 h-4 text-gold" />
+            <span>عطور خاصة ({customRequests.length})</span>
+            {newCustomCount > 0 && (
+              <span className="px-2 py-0.5 rounded-full bg-velvet text-ivory text-[10px] font-extrabold">
+                {newCustomCount} جديد
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab('cms')}
             className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
               activeTab === 'cms'
@@ -302,6 +338,14 @@ export function AdminDashboard({
           <OrdersManager
             orders={orders}
             currency={settings.currency}
+            onRefresh={refreshAll}
+          />
+        )}
+
+        {activeTab === 'custom_requests' && (
+          <CustomRequestsManager
+            requests={customRequests}
+            brandName={settings.brandName}
             onRefresh={refreshAll}
           />
         )}

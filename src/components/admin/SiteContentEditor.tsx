@@ -10,7 +10,15 @@ interface SiteContentEditorProps {
   onSave: (next: SiteSettings) => Promise<void>;
 }
 
-type CmsTab = 'brand' | 'hero' | 'packaging' | 'filters' | 'reviews_faq' | 'theme';
+type CmsTab =
+  | 'brand'
+  | 'hero'
+  | 'custom_request'
+  | 'app_updates'
+  | 'packaging'
+  | 'filters'
+  | 'reviews_faq'
+  | 'theme';
 
 export function SiteContentEditor({ settings, onSave }: SiteContentEditorProps) {
   const [form, setForm] = useState<SiteSettings>(settings);
@@ -66,7 +74,9 @@ export function SiteContentEditor({ settings, onSave }: SiteContentEditorProps) 
       <div className="flex flex-wrap gap-2">
         {[
           { id: 'brand', label: 'الهوية والواتساب والفوتر' },
-          { id: 'hero', label: 'الواجهة الرئيسية (Hero)' },
+          { id: 'hero', label: 'الواجهة الرئيسية والدخول' },
+          { id: 'custom_request', label: 'طلب عطر خاص' },
+          { id: 'app_updates', label: 'تطبيق الأندرويد والتحديثات' },
           { id: 'packaging', label: 'التغليف المخملي والمعايير' },
           { id: 'filters', label: 'الأمزجة والفئات وعنوان المعرض' },
           { id: 'reviews_faq', label: 'آراء العملاء والأسئلة الشائعة' },
@@ -361,6 +371,195 @@ export function SiteContentEditor({ settings, onSave }: SiteContentEditorProps) 
               label="صورة الواجهة الرئيسية (Hero)"
               value={form.heroImageUrl}
               onChange={(url) => setForm({ ...form, heroImageUrl: url })}
+            />
+
+            <div className="p-4 rounded-2xl bg-cream/60 border border-sand space-y-3">
+              <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.splashEnabled}
+                  onChange={(e) => setForm({ ...form, splashEnabled: e.target.checked })}
+                  className="accent-espresso"
+                />
+                <span>تفعيل شاشة الدخول الفخمة (Luxury Splash) عند فتح الموقع/التطبيق</span>
+              </label>
+              <input
+                type="text"
+                value={form.splashSubtitle}
+                onChange={(e) => setForm({ ...form, splashSubtitle: e.target.value })}
+                placeholder="النص الترحيبي أسفل الشعار الملكي..."
+                className="w-full rounded-xl border border-sand bg-ivory px-3.5 py-2 text-sm"
+              />
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'custom_request' && (
+          <div className="space-y-4">
+            <label className="flex items-center gap-2 text-xs font-bold cursor-pointer p-3 rounded-2xl bg-cream/60 border border-sand">
+              <input
+                type="checkbox"
+                checked={form.customRequestEnabled}
+                onChange={(e) =>
+                  setForm({ ...form, customRequestEnabled: e.target.checked })
+                }
+                className="accent-espresso"
+              />
+              <span>تفعيل قسم &ldquo;اطلب عطرك الخاص (روائح غير معروضة)&rdquo; في الموقع</span>
+            </label>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold mb-1">الشارة العلوية (Badge)</label>
+                <input
+                  type="text"
+                  value={form.customRequestBadge}
+                  onChange={(e) =>
+                    setForm({ ...form, customRequestBadge: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-sand bg-cream/60 px-3.5 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">عنوان القسم</label>
+                <input
+                  type="text"
+                  value={form.customRequestTitle}
+                  onChange={(e) =>
+                    setForm({ ...form, customRequestTitle: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-sand bg-cream/60 px-3.5 py-2 text-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold mb-1">الوصف التوضيحي</label>
+              <textarea
+                rows={3}
+                value={form.customRequestSubtitle}
+                onChange={(e) =>
+                  setForm({ ...form, customRequestSubtitle: e.target.value })
+                }
+                className="w-full rounded-xl border border-sand bg-cream/60 px-3.5 py-2 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold mb-1">نص زر إرسال الطلب</label>
+              <input
+                type="text"
+                value={form.customRequestCta}
+                onChange={(e) =>
+                  setForm({ ...form, customRequestCta: e.target.value })
+                }
+                className="w-full rounded-xl border border-sand bg-cream/60 px-3.5 py-2 text-sm"
+              />
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'app_updates' && (
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-cream/60 border border-sand">
+              <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.appEnabled}
+                  onChange={(e) => setForm({ ...form, appEnabled: e.target.checked })}
+                  className="accent-espresso"
+                />
+                <span>إظهار زر ونافذة تحميل تطبيق الأندرويد</span>
+              </label>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setForm({
+                    ...form,
+                    appBuildNumber: Number(form.appBuildNumber || 1) + 1,
+                    appForceUpdateBanner: true,
+                  })
+                }
+                className="px-4 py-2 rounded-full bg-espresso text-goldLight text-xs font-bold cursor-pointer"
+              >
+                إعلان تحديث جديد (+1 Build)
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-bold mb-1">اسم التطبيق</label>
+                <input
+                  type="text"
+                  value={form.appName}
+                  onChange={(e) => setForm({ ...form, appName: e.target.value })}
+                  className="w-full rounded-xl border border-sand bg-cream/60 px-3.5 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">رقم الإصدار (Version)</label>
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={form.appVersion}
+                  onChange={(e) => setForm({ ...form, appVersion: e.target.value })}
+                  placeholder="1.0.0"
+                  className="w-full rounded-xl border border-sand bg-cream/60 px-3.5 py-2 text-sm font-mono"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">رقم البناء (Build Number)</label>
+                <input
+                  type="number"
+                  min={1}
+                  value={form.appBuildNumber}
+                  onChange={(e) =>
+                    setForm({ ...form, appBuildNumber: Number(e.target.value) || 1 })
+                  }
+                  className="w-full rounded-xl border border-sand bg-cream/60 px-3.5 py-2 text-sm font-mono"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold mb-1">رابط تحميل ملف الـ APK المباشر</label>
+              <input
+                type="url"
+                dir="ltr"
+                value={form.appApkUrl}
+                onChange={(e) => setForm({ ...form, appApkUrl: e.target.value })}
+                placeholder="https://github.com/loseey65-del/MOOD-ORIGINAL/releases/latest/download/MOOD-ORIGINAL.apk"
+                className="w-full rounded-xl border border-sand bg-cream/60 px-3.5 py-2 text-xs font-mono"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold mb-1">ملاحظات التحديث (تظهر للمستخدم في الإشعار)</label>
+              <textarea
+                rows={2}
+                value={form.appReleaseNotes}
+                onChange={(e) => setForm({ ...form, appReleaseNotes: e.target.value })}
+                className="w-full rounded-xl border border-sand bg-cream/60 px-3.5 py-2 text-sm"
+              />
+            </div>
+
+            <label className="flex items-center gap-2 text-xs font-bold cursor-pointer p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900">
+              <input
+                type="checkbox"
+                checked={form.appForceUpdateBanner}
+                onChange={(e) =>
+                  setForm({ ...form, appForceUpdateBanner: e.target.checked })
+                }
+                className="accent-espresso"
+              />
+              <span>إظهار شريط &ldquo;يتوفر تحديث جديد&rdquo; بشكل دائم لكل زوار ومستخدمي التطبيق حالياً</span>
+            </label>
+
+            <ImageUploadField
+              label="أيقونة التطبيق"
+              value={form.appIconUrl}
+              onChange={(url) => setForm({ ...form, appIconUrl: url })}
             />
           </div>
         )}

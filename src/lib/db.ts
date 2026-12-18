@@ -2,7 +2,14 @@ import { Pool } from 'pg';
 import crypto from 'crypto';
 import { DEFAULT_SITE_SETTINGS, INITIAL_PERFUMES } from './defaults';
 import { hashPassword, verifyPasswordHash } from './auth';
-import type { OrderRecord, OrderStatus, Perfume, SiteSettings } from './types';
+import type {
+  CustomRequestStatus,
+  CustomScentRequest,
+  OrderRecord,
+  OrderStatus,
+  Perfume,
+  SiteSettings,
+} from './types';
 
 declare global {
   var __moodPgPool: Pool | undefined;
@@ -107,6 +114,25 @@ export async function ensureSchemaAndSeed(forceDirect = false): Promise<void> {
         CREATE TABLE IF NOT EXISTS admin_config (
           key TEXT PRIMARY KEY,
           value TEXT NOT NULL,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+
+        CREATE TABLE IF NOT EXISTS custom_requests (
+          id TEXT PRIMARY KEY,
+          request_code TEXT UNIQUE NOT NULL,
+          scent_name TEXT NOT NULL,
+          inspiration_brand TEXT NOT NULL DEFAULT '',
+          scent_notes TEXT NOT NULL DEFAULT '',
+          mood_preference TEXT NOT NULL DEFAULT 'مسائي',
+          preferred_size TEXT NOT NULL DEFAULT '50ml',
+          gift_box_requested BOOLEAN NOT NULL DEFAULT FALSE,
+          customer_name TEXT NOT NULL,
+          customer_phone TEXT NOT NULL,
+          customer_city TEXT NOT NULL,
+          notes TEXT NOT NULL DEFAULT '',
+          status TEXT NOT NULL DEFAULT 'new',
+          admin_note TEXT NOT NULL DEFAULT '',
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
           updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
       `);
@@ -555,4 +581,105 @@ export async function updateAdminPassword(newPassword: string): Promise<void> {
      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
     [hashed]
   );
+}
+
+function mapCustomRequestRow(row: Record<string, unknown>): CustomScentRequest {
+  return {
+    id: String(row.id),
+    requestCode: String(row.request_code),
+    scentName: String(row.scent_name),
+    inspirationBrand: String(row.inspiration_brand || ''),
+    scentNotes: String(row.scent_notes || ''),
+    moodPreference: String(row.mood_preference || 'مسائي'),
+    preferredSize:
+      row.preferred_size === '30ml' || row.preferred_size === 'both'
+        ? row.preferred_size
+        : '50ml',
+    giftBoxRequested: Boolean(row.gift_box_requested),
+    customerName: String(row.customer_name),
+    customerPhone: String(row.customer_phone),
+    customerCity: String(row.customer_city),
+    notes: String(row.notes || ''),
+    status: (row.status as CustomRequestStatus) || 'new',
+    adminNote: String(row.admin_note || ''),
+    createdAt: new Date(String(row.created_at)).toISOString(),
+    updatedAt: row.updated_at ? new Date(String(row.updated_at)).toISOString() : undefined,
+  };
+}
+
+export async function createCustomScentRequest(
+  input: Omit<CustomScentRequest, 'id' | 'requestCode' | 'status' | 'adminNote' | 'createdAt' | 'updatedAt'>
+): Promise<CustomScentRequest> {
+  await ensureSchemaAndSeed();
+  const pool = getPool();
+  const id = `creq-${crypto.randomUUID().slice(0, 10)}`;
+  const requestCode = `REQ-${Math.floor(1000 + Math.random() * 9000)}`;
+
+  const res = await pool.query(
+    `INSERT INTO custom_requests (
+      id, request_code, scent_name, inspiration_brand, scent_notes,
+      mood_preference, preferred_size, gift_box_requested,
+      customer_name, customer_phone, customer_city, notes, status, admin_note
+    ) VALUES (
+      $1, $2, $3, $4, $5,
+      $6, $7, $8,
+      $9, $10, $11, $12, 'new', ''
+    ) RETURNING *`,
+    [
+      id,
+      requestCode,
+      input.scentName,
+      input.inspirationBrand,
+      input.scentNotes,
+      input.moodPreference,
+      input.preferredSize,
+      input.giftBoxRequested,
+      input.customerName,
+      input.customerPhone,
+      input.customerCity,
+      input.notes,
+    ]
+  );
+
+  return mapCustomRequestRow(res.rows[0]);
+}
+
+export async function getCustomScentRequests(): Promise<CustomScentRequest[]> {
+  await ensureSchemaAndSeed();
+  const pool = getPool();
+  const res = await pool.query(
+    `SELECT * FROM custom_requests ORDER BY created_at DESC LIMIT 200`
+  );
+  return res.rows.map(mapCustomRequestRow);
+}
+
+export async function updateCustomScentRequest(
+  id: string,
+  input: { status?: CustomRequestStatus; adminNote?: string }
+): Promise<CustomScentRequest | null> {
+  await ensureSchemaAndSeed();
+  const pool = getPool();
+  const existing = await pool.query(`SELECT * FROM custom_requests WHERE id = $1`, [id]);
+  if (existing.rowCount === 0) return null;
+  const current = mapCustomRequestRow(existing.rows[0]);
+
+  const res = await pool.query(
+    `UPDATE custom_requests
+     SET status = $2, admin_note = $3, updated_at = NOW()
+     WHERE id = $1
+     RETURNING *`,
+    [
+      id,
+      input.status ?? current.status,
+      input.adminNote !== undefined ? input.adminNote : current.adminNote,
+    ]
+  );
+  return mapCustomRequestRow(res.rows[0]);
+}
+
+export async function deleteCustomScentRequest(id: string): Promise<boolean> {
+  await ensureSchemaAndSeed();
+  const pool = getPool();
+  const res = await pool.query(`DELETE FROM custom_requests WHERE id = $1`, [id]);
+  return (res.rowCount ?? 0) > 0;
 }

@@ -169,6 +169,25 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   accentColor: '#C8A46D',
   velvetColor: '#6E1423',
   enableGiftNote: true,
+
+  splashEnabled: true,
+  splashSubtitle: 'ثقة وجودة • عطور نيش أصلية وتراكيب خاصة',
+
+  customRequestEnabled: true,
+  customRequestBadge: 'BESPOKE ATELIER • اطلب عطرك الخاص',
+  customRequestTitle: 'تبحث عن رائحة معينة غير معروضة؟',
+  customRequestSubtitle:
+    'أخبرنا باسم العطر أو النوتات العطرية التي تعشقها، وسيقوم فريق MOOD | ORIGINAL بتجهيزها لك خصيصاً بتركيز عالٍ (30 مل أو 50 مل) والتواصل معك عبر واتساب فور توفرها.',
+  customRequestCta: 'إرسال طلب تركيب خاص',
+
+  appEnabled: true,
+  appName: 'MOOD | ORIGINAL',
+  appVersion: '1.0.0',
+  appBuildNumber: 1,
+  appApkUrl: 'https://github.com/loseey65-del/MOOD-ORIGINAL/releases/latest/download/MOOD-ORIGINAL.apk',
+  appReleaseNotes: 'الإصدار الرسمي الأول: تصفح التشكيلة، طلب عطر خاص غير معروض، ومتابعة الطلبات عبر واتساب.',
+  appForceUpdateBanner: false,
+  appIconUrl: '/images/app-icon.jpg',
 };
 
 export const INITIAL_PERFUMES: Omit<Perfume, 'id' | 'createdAt' | 'updatedAt'>[] = [

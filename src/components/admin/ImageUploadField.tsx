@@ -10,6 +10,8 @@ interface ImageUploadFieldProps {
 }
 
 const PRESET_IMAGES = [
+  { label: 'أيقونة التطبيق الذهبية', url: '/images/app-icon.jpg' },
+  { label: 'الشعار الملكي', url: '/images/royal-crest.jpg' },
   { label: 'الأبيض والعود', url: '/images/hero-noir.jpg' },
   { label: 'البوكس المخملي', url: '/images/velvet-edition.jpg' },
   { label: 'روز مخملي', url: '/images/perfume-velvet.jpg' },

@@ -1,0 +1,54 @@
+name: Build MOOD Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android-app/**'
+      - 'public/images/app-icon.jpg'
+      - '.github/workflows/build-android-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Prepare Android launcher icon
+        run: |
+          mkdir -p android-app/app/src/main/res/mipmap-xxxhdpi
+          cp public/images/app-icon.jpg android-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher.jpg
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build Debug APK
+        working-directory: android-app
+        run: gradle assembleDebug --no-daemon
+
+      - name: Copy APK for release
+        run: |
+          mkdir -p release-artifacts
+          cp android-app/app/build/outputs/apk/debug/app-debug.apk release-artifacts/MOOD-ORIGINAL.apk
+
+      - name: Publish APK to GitHub Releases (latest)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: MOOD | ORIGINAL Android App
+          body: Official Android APK build for MOOD | ORIGINAL storefront.
+          files: release-artifacts/MOOD-ORIGINAL.apk
+          make_latest: true

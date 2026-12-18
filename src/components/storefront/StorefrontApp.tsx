@@ -18,10 +18,15 @@ import {
   SlidersHorizontal,
   Menu,
   X,
+  Smartphone,
+  Wand2,
 } from 'lucide-react';
 import type { CartItem, Perfume, SiteSettings } from '@/lib/types';
 import { PerfumeModal } from './PerfumeModal';
 import { CartDrawer } from './CartDrawer';
+import { LuxurySplash } from './LuxurySplash';
+import { CustomScentSection } from './CustomScentSection';
+import { AppExperience } from './AppExperience';
 
 interface StorefrontAppProps {
   initialSettings: SiteSettings;
@@ -59,6 +64,7 @@ export function StorefrontApp({
   const [cardSizes, setCardSizes] = useState<Record<string, '30ml' | '50ml'>>({});
   const [selectedPerfume, setSelectedPerfume] = useState<Perfume | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
+  const [appModalOpen, setAppModalOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openFaqId, setOpenFaqId] = useState<string | null>(
     settings.faqs?.[0]?.id || null
@@ -188,6 +194,8 @@ export function StorefrontApp({
 
   return (
     <div style={themeVars} className="min-h-screen bg-ivory text-espresso">
+      <LuxurySplash settings={settings} />
+
       {/* Announcement Bar */}
       {settings.announcementEnabled && settings.announcementText && (
         <div className="bg-espresso text-ivory text-[11px] sm:text-xs py-2.5 px-4 text-center border-b border-gold/25">
@@ -215,10 +223,15 @@ export function StorefrontApp({
           </a>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-7 text-sm font-semibold text-charcoal">
+          <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-charcoal">
             <a href="#collection" className="hover:text-gold transition">
               التشكيلة
             </a>
+            {settings.customRequestEnabled && (
+              <a href="#custom-scent" className="hover:text-gold transition">
+                عطر خاص
+              </a>
+            )}
             {settings.packagingEnabled && (
               <a href="#packaging" className="hover:text-gold transition">
                 التغليف المخملي
@@ -232,15 +245,21 @@ export function StorefrontApp({
                 آراء العملاء
               </a>
             )}
-            {settings.faqEnabled && (
-              <a href="#faq" className="hover:text-gold transition">
-                الأسئلة الشائعة
-              </a>
-            )}
           </nav>
 
           {/* Header Actions */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            {settings.appEnabled && (
+              <button
+                type="button"
+                onClick={() => setAppModalOpen(true)}
+                className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-gold/50 bg-cream/80 text-espresso text-xs font-bold hover:bg-gold/20 transition cursor-pointer"
+              >
+                <Smartphone className="w-3.5 h-3.5 text-gold" />
+                <span>تطبيق الأندرويد</span>
+              </button>
+            )}
+
             <a
               href={whatsappDirectUrl}
               target="_blank"
@@ -287,6 +306,15 @@ export function StorefrontApp({
             >
               التشكيلة
             </a>
+            {settings.customRequestEnabled && (
+              <a
+                href="#custom-scent"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block py-2 px-3 rounded-xl hover:bg-cream"
+              >
+                اطلب عطرك الخاص
+              </a>
+            )}
             {settings.packagingEnabled && (
               <a
                 href="#packaging"
@@ -303,14 +331,18 @@ export function StorefrontApp({
             >
               معاييرنا
             </a>
-            {settings.faqEnabled && (
-              <a
-                href="#faq"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block py-2 px-3 rounded-xl hover:bg-cream"
+            {settings.appEnabled && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setAppModalOpen(true);
+                }}
+                className="w-full text-right py-2 px-3 rounded-xl hover:bg-cream text-espresso font-bold flex items-center gap-2 cursor-pointer"
               >
-                الأسئلة الشائعة
-              </a>
+                <Smartphone className="w-4 h-4 text-gold" />
+                <span>تحميل تطبيق الأندرويد (v{settings.appVersion})</span>
+              </button>
             )}
             <a
               href={whatsappDirectUrl}
@@ -378,6 +410,16 @@ export function StorefrontApp({
                 <MessageCircle className="w-4 h-4 text-goldLight" />
                 <span>{settings.heroSecondaryCta}</span>
               </a>
+
+              {settings.customRequestEnabled && (
+                <a
+                  href="#custom-scent"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full border border-gold/30 bg-velvet/70 text-ivory font-semibold text-sm hover:bg-velvet transition"
+                >
+                  <Wand2 className="w-4 h-4 text-goldLight" />
+                  <span>اطلب عطرك الخاص</span>
+                </a>
+              )}
             </div>
           </div>
 
@@ -711,6 +753,9 @@ export function StorefrontApp({
         )}
       </section>
 
+      {/* Bespoke / Custom Scent Request Section */}
+      <CustomScentSection settings={settings} />
+
       {/* Velvet Packaging Showcase Section */}
       {settings.packagingEnabled && (
         <section
@@ -948,6 +993,18 @@ export function StorefrontApp({
                   لوحة تحكم الإدارة
                 </Link>
               </li>
+              {settings.appEnabled && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setAppModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 text-goldLight hover:underline cursor-pointer"
+                  >
+                    <Smartphone className="w-3.5 h-3.5" />
+                    <span>تطبيق الأندرويد (v{settings.appVersion})</span>
+                  </button>
+                </li>
+              )}
             </ul>
           </div>
 
@@ -1046,6 +1103,13 @@ export function StorefrontApp({
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveItem}
         onClearCart={() => setCart([])}
+      />
+
+      {/* Android App & Live Update Experience */}
+      <AppExperience
+        settings={settings}
+        modalOpen={appModalOpen}
+        onCloseModal={() => setAppModalOpen(false)}
       />
     </div>
   );

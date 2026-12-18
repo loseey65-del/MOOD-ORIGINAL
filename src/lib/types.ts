@@ -136,6 +136,54 @@ export interface SiteSettings {
   accentColor: string;
   velvetColor: string;
   enableGiftNote: boolean;
+
+  // Luxury Splash Entry
+  splashEnabled: boolean;
+  splashSubtitle: string;
+
+  // Custom Scent Request Section
+  customRequestEnabled: boolean;
+  customRequestBadge: string;
+  customRequestTitle: string;
+  customRequestSubtitle: string;
+  customRequestCta: string;
+
+  // Android App & Live Updates
+  appEnabled: boolean;
+  appName: string;
+  appVersion: string;
+  appBuildNumber: number;
+  appApkUrl: string;
+  appReleaseNotes: string;
+  appForceUpdateBanner: boolean;
+  appIconUrl: string;
+}
+
+export type CustomRequestStatus =
+  | 'new'
+  | 'sourcing'
+  | 'ready'
+  | 'contacted'
+  | 'completed'
+  | 'unavailable';
+
+export interface CustomScentRequest {
+  id: string;
+  requestCode: string;
+  scentName: string;
+  inspirationBrand: string;
+  scentNotes: string;
+  moodPreference: string;
+  preferredSize: '30ml' | '50ml' | 'both';
+  giftBoxRequested: boolean;
+  customerName: string;
+  customerPhone: string;
+  customerCity: string;
+  notes: string;
+  status: CustomRequestStatus;
+  adminNote: string;
+  createdAt: string;
+  updatedAt?: string;
 }
 
 export interface CartItem {
