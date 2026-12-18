@@ -18,8 +18,8 @@ object AdminApi {
     private fun request(method: String, path: String, body: JSONObject? = null): JSONObject {
         val conn = (URL("${BuildConfig.STORE_URL}$path").openConnection() as HttpURLConnection).apply {
             requestMethod = method
-            connectTimeout = 12000
-            readTimeout = 12000
+            connectTimeout = 15000
+            readTimeout = 15000
             if (body != null) {
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json; charset=utf-8")
@@ -30,7 +30,7 @@ object AdminApi {
         }
         val code = conn.responseCode
         val text = (if (code in 200..299) conn.inputStream else conn.errorStream)
-            .bufferedReader().use { it.readText() }
+            ?.bufferedReader()?.use { it.readText() } ?: ""
         conn.disconnect()
         val json = if (text.isNotEmpty()) JSONObject(text) else JSONObject()
         if (code !in 200..299) {
@@ -58,10 +58,24 @@ object AdminApi {
         } catch (_: Exception) {}
     }
 
+    fun changePassword(currentPassword: String, newPassword: String) {
+        request(
+            "POST",
+            "/api/admin/session",
+            JSONObject()
+                .put("currentPassword", currentPassword)
+                .put("newPassword", newPassword)
+        )
+    }
+
     fun getOrders(): JSONArray = request("GET", "/api/orders").optJSONArray("orders") ?: JSONArray()
 
     fun updateOrderStatus(id: String, status: String) {
         request("PATCH", "/api/orders/$id", JSONObject().put("status", status))
+    }
+
+    fun deleteOrder(id: String) {
+        request("DELETE", "/api/orders/$id")
     }
 
     fun getCustomRequests(): JSONArray =
@@ -73,43 +87,18 @@ object AdminApi {
         request("PATCH", "/api/custom-requests/$id", body)
     }
 
+    fun deleteCustomRequest(id: String) {
+        request("DELETE", "/api/custom-requests/$id")
+    }
+
     fun getPerfumes(): JSONArray =
         request("GET", "/api/admin/perfumes").optJSONArray("perfumes") ?: JSONArray()
 
-    fun createPerfume(
-        name: String,
-        englishName: String,
-        mood: String,
-        category: String,
-        price30: Int,
-        price50: Int,
-        topNote: String,
-        heartNote: String,
-        baseNote: String
-    ) {
-        val body = JSONObject().apply {
-            put("name", name)
-            put("englishName", englishName)
-            put("mood", mood)
-            put("category", category)
-            put("price30ml", price30)
-            put("price50ml", price50)
-            put("topNote", topNote)
-            put("heartNote", heartNote)
-            put("baseNote", baseNote)
-            put("available30ml", true)
-            put("available50ml", true)
-            put("inStock", true)
-        }
+    fun createPerfume(body: JSONObject) {
         request("POST", "/api/admin/perfumes", body)
     }
 
-    fun updatePerfumePrices(id: String, price30: Int, price50: Int, inStock: Boolean) {
-        val body = JSONObject().apply {
-            put("price30ml", price30)
-            put("price50ml", price50)
-            put("inStock", inStock)
-        }
+    fun updatePerfume(id: String, body: JSONObject) {
         request("PATCH", "/api/admin/perfumes/$id", body)
     }
 

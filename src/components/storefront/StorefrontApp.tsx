@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import {
   ShoppingBag,
   Sparkles,
@@ -985,10 +984,17 @@ export function StorefrontApp({
                   معايير الجودة
                 </a>
               </li>
+              {settings.customRequestEnabled && (
+                <li>
+                  <a href="#custom-scent" className="hover:text-goldLight transition">
+                    اطلب عطرك الخاص
+                  </a>
+                </li>
+              )}
               <li>
-                <Link href="/admin" className="text-goldLight/80 hover:text-goldLight transition">
-                  لوحة تحكم الإدارة
-                </Link>
+                <a href="#track-order" className="hover:text-goldLight transition">
+                  تتبع طلبك
+                </a>
               </li>
               {settings.appEnabled && (
                 <li>

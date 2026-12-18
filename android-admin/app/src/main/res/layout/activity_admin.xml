@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="@color/obsidian">
 
-    <!-- LOGIN SCREEN (XSPY Trader Style Centered Luxury Card) -->
+    <!-- LOGIN SCREEN -->
     <ScrollView
         android:id="@+id/loginContainer"
         android:layout_width="match_parent"
@@ -109,7 +109,7 @@
         android:orientation="vertical"
         android:visibility="gone">
 
-        <!-- Spacious Header -->
+        <!-- Header -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="70dp"
@@ -184,7 +184,7 @@
             android:layout_height="0dp"
             android:layout_weight="1">
 
-            <!-- TAB 1: KPI OVERVIEW (XSPY Style Cards) -->
+            <!-- TAB 1: KPI OVERVIEW -->
             <ScrollView
                 android:id="@+id/tabDash"
                 android:layout_width="match_parent"
@@ -386,21 +386,87 @@
                 </LinearLayout>
             </ScrollView>
 
-            <!-- TAB 2: ORDERS -->
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvAdminOrders"
+            <!-- TAB 2: ORDERS WITH SUMMARY & FILTER CHIPS -->
+            <LinearLayout
+                android:id="@+id/tabOrders"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:padding="16dp"
-                android:visibility="gone" />
+                android:orientation="vertical"
+                android:visibility="gone">
 
-            <!-- TAB 3: CUSTOM REQUESTS -->
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvAdminCustom"
+                <TextView
+                    android:id="@+id/tvOrdersSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="16dp"
+                    android:paddingTop="12dp"
+                    android:text="إجمالي الطلبات: 0"
+                    android:textColor="@color/gold_light"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/orderFilterChips"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvAdminOrders"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:paddingHorizontal="16dp" />
+            </LinearLayout>
+
+            <!-- TAB 3: CUSTOM REQUESTS WITH FILTER CHIPS -->
+            <LinearLayout
+                android:id="@+id/tabCustom"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:padding="16dp"
-                android:visibility="gone" />
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvCustomSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="16dp"
+                    android:paddingTop="12dp"
+                    android:text="طلبات العطور الخاصة: 0"
+                    android:textColor="@color/gold_light"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/customFilterChips"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvAdminCustom"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:paddingHorizontal="16dp" />
+            </LinearLayout>
 
             <!-- TAB 4: PERFUMES CATALOG -->
             <LinearLayout
@@ -431,162 +497,72 @@
                     android:layout_weight="1" />
             </LinearLayout>
 
-            <!-- TAB 5: CMS & LIVE APP UPDATE PUBLISHER -->
-            <ScrollView
+            <!-- TAB 5: FULL 8-SECTION CMS EDITOR -->
+            <LinearLayout
                 android:id="@+id/tabSettings"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:orientation="vertical"
                 android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="18dp">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="16dp"
+                    android:paddingTop="12dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="إدارة محتوى الموقع الشامل (CMS)"
+                        android:textColor="@color/white"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btnSaveAllCms"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_pill_gold"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="8dp"
+                        android:text="حفظ التعديلات"
+                        android:textColor="@color/white"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
+                    android:scrollbars="none">
 
                     <LinearLayout
+                        android:id="@+id/cmsSectionChips"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+
+                <ScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1">
+
+                    <LinearLayout
+                        android:id="@+id/cmsFormContainer"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_card_luxury"
                         android:orientation="vertical"
-                        android:padding="18dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="إعدادات الموقع والتطبيق السريعة"
-                            android:textColor="@color/white"
-                            android:textSize="17sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:text="رقم الواتساب الرسمي"
-                            android:textColor="@color/gold_light"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <EditText
-                            android:id="@+id/etSetWhatsapp"
-                            android:layout_width="match_parent"
-                            android:layout_height="46dp"
-                            android:layout_marginTop="6dp"
-                            android:background="@drawable/bg_input"
-                            android:inputType="phone"
-                            android:paddingHorizontal="14dp"
-                            android:textColor="@color/white"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:text="العنوان الرئيسي في الموقع (Hero Title)"
-                            android:textColor="@color/gold_light"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <EditText
-                            android:id="@+id/etSetHeroTitle"
-                            android:layout_width="match_parent"
-                            android:layout_height="46dp"
-                            android:layout_marginTop="6dp"
-                            android:background="@drawable/bg_input"
-                            android:inputType="text"
-                            android:paddingHorizontal="14dp"
-                            android:textColor="@color/white"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:text="إصدار التطبيق المعلن للعملاء (Version)"
-                            android:textColor="@color/gold_light"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <EditText
-                            android:id="@+id/etSetAppVersion"
-                            android:layout_width="match_parent"
-                            android:layout_height="46dp"
-                            android:layout_marginTop="6dp"
-                            android:background="@drawable/bg_input"
-                            android:inputType="text"
-                            android:paddingHorizontal="14dp"
-                            android:textColor="@color/white"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:text="رقم البناء (Build Number — زوده بـ 1 لإرسال تحديث للعملاء)"
-                            android:textColor="@color/gold_light"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <EditText
-                            android:id="@+id/etSetAppBuild"
-                            android:layout_width="match_parent"
-                            android:layout_height="46dp"
-                            android:layout_marginTop="6dp"
-                            android:background="@drawable/bg_input"
-                            android:inputType="number"
-                            android:paddingHorizontal="14dp"
-                            android:textColor="@color/white"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:text="ملاحظات التحديث"
-                            android:textColor="@color/gold_light"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <EditText
-                            android:id="@+id/etSetReleaseNotes"
-                            android:layout_width="match_parent"
-                            android:layout_height="68dp"
-                            android:layout_marginTop="6dp"
-                            android:background="@drawable/bg_input"
-                            android:inputType="textMultiLine"
-                            android:padding="12dp"
-                            android:textColor="@color/white"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:id="@+id/btnSaveAdminSettings"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="16dp"
-                            android:background="@drawable/bg_pill_gold"
-                            android:gravity="center"
-                            android:paddingVertical="14dp"
-                            android:text="حفظ ونشر التعديلات الآن"
-                            android:textColor="@color/white"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/btnOpenFullWebAdmin"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:background="@drawable/bg_pill_dark"
-                            android:gravity="center"
-                            android:paddingVertical="13dp"
-                            android:text="فتح محرر المحتوى المتقدم على الويب"
-                            android:textColor="@color/gold_light"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </LinearLayout>
-            </ScrollView>
+                        android:paddingHorizontal="16dp"
+                        android:paddingBottom="24dp" />
+                </ScrollView>
+            </LinearLayout>
         </FrameLayout>
 
         <View

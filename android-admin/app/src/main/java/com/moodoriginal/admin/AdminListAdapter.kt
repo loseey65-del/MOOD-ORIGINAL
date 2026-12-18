@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import org.json.JSONObject
 
 data class AdminCardItem(
     val id: String,
@@ -15,10 +16,12 @@ data class AdminCardItem(
     val primaryLabel: String,
     val secondaryLabel: String,
     val rawPhone: String = "",
-    val extraText: String = ""
+    val extraText: String = "",
+    val rawJson: JSONObject? = null
 )
 
 class AdminListAdapter(
+    private val onCardClick: (AdminCardItem) -> Unit,
     private val onPrimary: (AdminCardItem) -> Unit,
     private val onSecondary: (AdminCardItem) -> Unit
 ) : RecyclerView.Adapter<AdminListAdapter.VH>() {
@@ -36,6 +39,7 @@ class AdminListAdapter(
         val tvBadge: TextView = v.findViewById(R.id.tvCardBadge)
         val tvTitle: TextView = v.findViewById(R.id.tvCardTitle)
         val tvBody: TextView = v.findViewById(R.id.tvCardBody)
+        val btnDetails: TextView = v.findViewById(R.id.btnCardDetails)
         val btnPrimary: TextView = v.findViewById(R.id.btnCardPrimary)
         val btnSecondary: TextView = v.findViewById(R.id.btnCardSecondary)
     }
@@ -55,6 +59,9 @@ class AdminListAdapter(
         holder.tvBody.text = item.body
         holder.btnPrimary.text = item.primaryLabel
         holder.btnSecondary.text = item.secondaryLabel
+
+        holder.itemView.setOnClickListener { onCardClick(item) }
+        holder.btnDetails.setOnClickListener { onCardClick(item) }
         holder.btnPrimary.setOnClickListener { onPrimary(item) }
         holder.btnSecondary.setOnClickListener { onSecondary(item) }
     }
