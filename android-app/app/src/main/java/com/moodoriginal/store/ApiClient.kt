@@ -8,9 +8,27 @@ import java.net.URL
 
 object ApiClient {
 
+    private val BUNDLED_ASSETS = setOf(
+        "app-icon.jpg",
+        "app-icon.png",
+        "hero-noir.jpg",
+        "perfume-gold.jpg",
+        "perfume-sage.jpg",
+        "perfume-velvet.jpg",
+        "royal-crest.jpg",
+        "velvet-edition.jpg"
+    )
+
     fun resolveImageUrl(path: String): String {
+        if (path.isBlank()) return "file:///android_asset/brand/hero-noir.jpg"
         if (path.startsWith("http://") || path.startsWith("https://")) return path
         val clean = if (path.startsWith("/")) path else "/$path"
+        if (clean.startsWith("/images/")) {
+            val fileName = clean.removePrefix("/images/")
+            if (BUNDLED_ASSETS.contains(fileName)) {
+                return "file:///android_asset/brand/$fileName"
+            }
+        }
         return "${BuildConfig.STORE_URL}$clean"
     }
 
@@ -81,9 +99,9 @@ object ApiClient {
     }
 
     fun fetchReleaseInfo(): AppReleaseInfo? {
-        val conn = (URL("${BuildConfig.STORE_URL}/api/app-release?build=${BuildConfig.VERSION_CODE}").openConnection() as HttpURLConnection).apply {
-            connectTimeout = 8000
-            readTimeout = 8000
+        val conn = (URL("${BuildConfig.STORE_URL}/api/app-release?app=customer&build=${BuildConfig.VERSION_CODE}").openConnection() as HttpURLConnection).apply {
+            connectTimeout = 9000
+            readTimeout = 9000
         }
         if (conn.responseCode != 200) {
             conn.disconnect()

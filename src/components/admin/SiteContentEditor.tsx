@@ -561,6 +561,57 @@ export function SiteContentEditor({ settings, onSave }: SiteContentEditorProps) 
               value={form.appIconUrl}
               onChange={(url) => setForm({ ...form, appIconUrl: url })}
             />
+
+            <div className="pt-4 border-t border-sand space-y-4">
+              <div className="flex items-center justify-between">
+                <h4 className="font-bold text-sm text-espresso">تحديثات تطبيق الإدارة (MOOD Admin APK)</h4>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setForm({
+                      ...form,
+                      adminAppBuildNumber: Number(form.adminAppBuildNumber || 6) + 1,
+                    })
+                  }
+                  className="px-3.5 py-1.5 rounded-full bg-velvet text-ivory text-xs font-bold cursor-pointer"
+                >
+                  تحديث تطبيق الإدارة (+1 Build)
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold mb-1">إصدار تطبيق الإدارة</label>
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={form.adminAppVersion || '2.2.0'}
+                    onChange={(e) => setForm({ ...form, adminAppVersion: e.target.value })}
+                    className="w-full rounded-xl border border-sand bg-cream/60 px-3.5 py-2 text-sm font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Build تطبيق الإدارة</label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={form.adminAppBuildNumber || 6}
+                    onChange={(e) =>
+                      setForm({ ...form, adminAppBuildNumber: Number(e.target.value) || 6 })
+                    }
+                    className="w-full rounded-xl border border-sand bg-cream/60 px-3.5 py-2 text-sm font-mono"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">ملاحظات تحديث تطبيق الإدارة</label>
+                <input
+                  type="text"
+                  value={form.adminAppReleaseNotes || ''}
+                  onChange={(e) => setForm({ ...form, adminAppReleaseNotes: e.target.value })}
+                  className="w-full rounded-xl border border-sand bg-cream/60 px-3.5 py-2 text-sm"
+                />
+              </div>
+            </div>
           </div>
         )}
 
@@ -1009,6 +1060,15 @@ export function SiteContentEditor({ settings, onSave }: SiteContentEditorProps) 
                         setForm({ ...form, testimonials: next });
                       }}
                       className="w-full rounded-lg border border-sand bg-ivory px-2.5 py-1.5 text-xs"
+                    />
+                    <ImageUploadField
+                      label="صورة التقييم / العطر (اختياري)"
+                      value={rev.imageUrl || ''}
+                      onChange={(url) => {
+                        const next = [...form.testimonials];
+                        next[idx] = { ...next[idx], imageUrl: url };
+                        setForm({ ...form, testimonials: next });
+                      }}
                     />
                   </div>
                 ))}

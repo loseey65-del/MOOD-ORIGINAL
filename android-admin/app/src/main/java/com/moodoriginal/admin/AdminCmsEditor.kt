@@ -21,6 +21,7 @@ import kotlin.concurrent.thread
 
 class AdminCmsEditor(
     private val context: Context,
+    private val mediaHelper: AdminMediaHelper,
     private val chipsContainer: LinearLayout,
     private val formContainer: LinearLayout,
     private val onSettingsSaved: (JSONObject) -> Unit
@@ -165,6 +166,20 @@ class AdminCmsEditor(
         addTextField("ملاحظات التحديث (تظهر للمستخدم)", "appReleaseNotes", multiline = true)
         addCheckField("إظهار شريط تحديث جديد لكل المستخدمين", "appForceUpdateBanner")
         addImagePickerField("أيقونة التطبيق", "appIconUrl")
+
+        addSectionTitle("إعدادات وتحديثات تطبيق الإدارة (MOOD Admin)")
+        addButton("إعلان تحديث جديد لتطبيق الإدارة (+1 Build)", R.drawable.bg_pill_velvet) {
+            val curAdminBuild = draft.optInt("adminAppBuildNumber", 6)
+            draft.put("adminAppBuildNumber", curAdminBuild + 1)
+            renderActiveSection()
+            Toast.makeText(context, "تم رفع Admin Build إلى ${curAdminBuild + 1} — اضغط حفظ التعديلات", Toast.LENGTH_SHORT).show()
+        }
+        addTextField("إصدار تطبيق الإدارة", "adminAppVersion")
+        addIntField("Build تطبيق الإدارة", "adminAppBuildNumber")
+        addTextField("ملاحظات تحديث تطبيق الإدارة", "adminAppReleaseNotes", multiline = true)
+        addButton("فحص وتثبيت تحديث تطبيق الإدارة الآن", R.drawable.bg_pill_dark) {
+            (context as? AdminMainActivity)?.triggerManualUpdateCheck()
+        }
     }
 
     private fun buildPackagingAndStorySection() {
@@ -382,6 +397,13 @@ class AdminCmsEditor(
             card.addView(etPerf)
             card.addView(spacer(8))
             card.addView(etComment)
+            card.addView(spacer(8))
+            card.addView(
+                mediaHelper.createImagePickerWidget(
+                    label = "صورة التقييم / العطر (معاينة، رفع، حفظ، أو إزالة)",
+                    initialUrl = obj.optString("imageUrl", "")
+                ) { nextUrl -> obj.put("imageUrl", nextUrl) }
+            )
             card.addView(spacer(10))
             card.addView(makePill("حذف هذا الرأي", R.drawable.bg_pill_velvet, R.color.white) {
                 val next = JSONArray()
@@ -500,44 +522,13 @@ class AdminCmsEditor(
     }
 
     private fun addImagePickerField(label: String, key: String) {
-        val card = makeCard()
-        card.addView(makeLabel(label))
-        val et = makeEditText(draft.optString(key, ""), "/images/...", InputType.TYPE_TEXT_VARIATION_URI)
-        et.addTextChangedListener(simpleWatcher { draft.put(key, it) })
-        card.addView(et)
-        card.addView(spacer(10))
-
-        val presets = listOf(
-            "أيقونة موود" to "/images/app-icon.png",
-            "الأبيض والعود" to "/images/hero-noir.jpg",
-            "البوكس المخملي" to "/images/velvet-edition.jpg",
-            "روز مخملي" to "/images/perfume-velvet.jpg",
-            "عنبر ذهبي" to "/images/perfume-gold.jpg"
-        )
-        val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-        val scroll = android.widget.HorizontalScrollView(context).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(row)
+        val widget = mediaHelper.createImagePickerWidget(
+            label = label,
+            initialUrl = draft.optString(key, "")
+        ) { nextUrl ->
+            draft.put(key, nextUrl)
         }
-        presets.forEach { (title, path) ->
-            val chip = TextView(context).apply {
-                text = title
-                textSize = 11f
-                setPadding(24, 12, 24, 12)
-                setBackgroundResource(R.drawable.bg_pill_dark)
-                setTextColor(ContextCompat.getColor(context, R.color.gold_light))
-                val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-                lp.marginEnd = 10
-                layoutParams = lp
-                setOnClickListener {
-                    et.setText(path)
-                    draft.put(key, path)
-                }
-            }
-            row.addView(chip)
-        }
-        card.addView(scroll)
-        formContainer.addView(card)
+        formContainer.addView(widget)
     }
 
     private fun addButton(label: String, bgRes: Int, onClick: () -> Unit) {

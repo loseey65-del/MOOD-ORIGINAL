@@ -7,6 +7,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 
 class CartAdapter(
     private val currency: () -> String,
@@ -43,7 +44,13 @@ class CartAdapter(
     override fun onBindViewHolder(holder: VH, position: Int) {
         val item = items[position]
         val cur = currency()
-        Glide.with(holder.itemView.context).load(item.perfume.imageUrl).centerCrop().into(holder.ivCartImg)
+        Glide.with(holder.itemView.context)
+            .load(item.perfume.imageUrl)
+            .diskCacheStrategy(DiskCacheStrategy.ALL)
+            .placeholder(R.drawable.app_icon)
+            .error(R.drawable.royal_crest)
+            .centerCrop()
+            .into(holder.ivCartImg)
 
         holder.tvCartName.text = item.perfume.name
         holder.tvCartSizePrice.text = "${item.sizeLabel} • ${item.unitPrice} $cur"

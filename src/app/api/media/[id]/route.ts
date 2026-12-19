@@ -12,11 +12,14 @@ export async function GET(
       return new NextResponse('Not found', { status: 404 });
     }
 
-    return new NextResponse(new Uint8Array(asset.data), {
+    const bytes = new Uint8Array(asset.data);
+    return new NextResponse(bytes, {
       status: 200,
       headers: {
         'Content-Type': asset.mimeType,
-        'Cache-Control': 'public, max-age=31536000, immutable',
+        'Content-Length': String(bytes.byteLength),
+        'Cache-Control': 'public, max-age=31536000, s-maxage=31536000, immutable',
+        'CDN-Cache-Control': 'public, max-age=31536000, immutable',
         'Content-Disposition': `inline; filename="${encodeURIComponent(asset.filename)}"`,
       },
     });

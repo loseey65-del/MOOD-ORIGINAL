@@ -182,12 +182,16 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
 
   appEnabled: true,
   appName: 'MOOD | PARFUMS',
-  appVersion: '2.0.0',
-  appBuildNumber: 4,
+  appVersion: '2.2.0',
+  appBuildNumber: 6,
   appApkUrl: 'https://github.com/loseey65-del/MOOD-ORIGINAL/releases/latest/download/MOOD-ORIGINAL.apk',
-  appReleaseNotes: 'إصدار MOOD 2.0 الفاخر: تصميم جديد بالكامل، أيقونة موود للعطور، تتبع الطلبات، وتحسين تجربة الموبايل والأندرويد.',
+  appReleaseNotes: 'تحديث MOOD 2.2: تحميل فوري للصور، عرض تفاصيل كاملة، وتحديث تلقائي من داخل التطبيق.',
   appForceUpdateBanner: false,
   appIconUrl: '/images/app-icon.png',
+  adminAppVersion: '2.2.0',
+  adminAppBuildNumber: 6,
+  adminAppApkUrl: 'https://github.com/loseey65-del/MOOD-ORIGINAL/releases/latest/download/MOOD-Admin.apk',
+  adminAppReleaseNotes: 'تحديث MOOD Admin 2.2: معاينة ورفع الصور من المعرض، حفظ الصور، وتحديث تلقائي.',
 };
 
 export const INITIAL_PERFUMES: Omit<Perfume, 'id' | 'createdAt' | 'updatedAt'>[] = [

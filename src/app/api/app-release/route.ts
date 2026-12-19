@@ -9,15 +9,36 @@ export async function GET(req: Request) {
     const settings = await getSiteSettings().catch(() => DEFAULT_SITE_SETTINGS);
     const { searchParams } = new URL(req.url);
     const clientBuild = Number(searchParams.get('build') || '0');
-    const latestBuild = Number(settings.appBuildNumber || 1);
+    const targetApp = searchParams.get('app') === 'admin' ? 'admin' : 'customer';
+
+    const latestBuild =
+      targetApp === 'admin'
+        ? Math.max(Number(settings.adminAppBuildNumber || 6), DEFAULT_SITE_SETTINGS.adminAppBuildNumber)
+        : Math.max(Number(settings.appBuildNumber || 6), DEFAULT_SITE_SETTINGS.appBuildNumber);
+
+    const version =
+      targetApp === 'admin'
+        ? settings.adminAppVersion || DEFAULT_SITE_SETTINGS.adminAppVersion
+        : settings.appVersion || DEFAULT_SITE_SETTINGS.appVersion;
+
+    const apkUrl =
+      targetApp === 'admin'
+        ? settings.adminAppApkUrl || DEFAULT_SITE_SETTINGS.adminAppApkUrl
+        : settings.appApkUrl || DEFAULT_SITE_SETTINGS.appApkUrl;
+
+    const releaseNotes =
+      targetApp === 'admin'
+        ? settings.adminAppReleaseNotes || DEFAULT_SITE_SETTINGS.adminAppReleaseNotes
+        : settings.appReleaseNotes || DEFAULT_SITE_SETTINGS.appReleaseNotes;
 
     return NextResponse.json({
       enabled: settings.appEnabled,
-      appName: settings.appName,
-      version: settings.appVersion,
+      target: targetApp,
+      appName: targetApp === 'admin' ? 'MOOD Admin' : settings.appName,
+      version,
       buildNumber: latestBuild,
-      apkUrl: settings.appApkUrl,
-      releaseNotes: settings.appReleaseNotes,
+      apkUrl,
+      releaseNotes,
       forceBanner: settings.appForceUpdateBanner,
       iconUrl: settings.appIconUrl,
       hasUpdate: clientBuild > 0 && latestBuild > clientBuild,

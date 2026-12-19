@@ -31,6 +31,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import java.io.File
@@ -280,11 +281,22 @@ class MainActivity : AppCompatActivity() {
         tvHomeCatalogCount.text = "$count عطور • أحجام 30 مل و 50 مل"
         tvHeroTitle.text = "${s.heroTitle} ${s.heroHighlight}".trim()
         tvHeroSubtitle.text = s.heroSubtitle
-        Glide.with(this).load(s.heroImageUrl).centerCrop().into(ivHeroBanner)
+        Glide.with(this)
+            .load(s.heroImageUrl)
+            .diskCacheStrategy(DiskCacheStrategy.ALL)
+            .placeholder(R.drawable.royal_crest)
+            .error(R.drawable.royal_crest)
+            .centerCrop()
+            .into(ivHeroBanner)
 
         tvPackagingTitle.text = s.packagingTitle
         tvPackagingDesc.text = s.packagingDescription
-        Glide.with(this).load(s.packagingImageUrl).centerCrop().into(ivPackagingBanner)
+        Glide.with(this)
+            .load(s.packagingImageUrl)
+            .placeholder(R.drawable.velvet_edition)
+            .error(R.drawable.velvet_edition)
+            .centerCrop()
+            .into(ivPackagingBanner)
     }
 
     private fun renderMoodChips(moods: List<String>) {
@@ -354,7 +366,13 @@ class MainActivity : AppCompatActivity() {
         val cur = siteSettings?.currency ?: "ج.م"
         var chosenSize = initialSize
 
-        Glide.with(this).load(p.imageUrl).centerCrop().into(ivImg)
+        Glide.with(this)
+            .load(p.imageUrl)
+            .diskCacheStrategy(DiskCacheStrategy.ALL)
+            .placeholder(R.drawable.app_icon)
+            .error(R.drawable.royal_crest)
+            .centerCrop()
+            .into(ivImg)
         tvCat.text = "${p.category} • ${p.mood}"
         tvName.text = p.name
         tvDesc.text = p.description
@@ -637,7 +655,7 @@ class MainActivity : AppCompatActivity() {
                 val release = ApiClient.fetchReleaseInfo() ?: return@thread
                 runOnUiThread {
                     latestRelease = release
-                    if (release.hasUpdate && release.apkUrl.isNotEmpty()) {
+                    if ((release.hasUpdate || release.forceBanner) && release.apkUrl.isNotEmpty()) {
                         btnTopUpdatePill.visibility = View.VISIBLE
                         showUpdateDialog(release)
                     } else if (manualCheck) {

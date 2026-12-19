@@ -2,12 +2,15 @@ package com.moodoriginal.admin
 
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.DataOutputStream
 import java.io.OutputStreamWriter
 import java.net.CookieHandler
 import java.net.CookieManager
 import java.net.CookiePolicy
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.UUID
 
 object AdminApi {
 
@@ -110,4 +113,55 @@ object AdminApi {
 
     fun saveSettings(settings: JSONObject): JSONObject =
         request("PUT", "/api/admin/settings", JSONObject().put("settings", settings)).getJSONObject("settings")
+
+    fun resolveImageUrl(path: String): String {
+        if (path.isBlank()) return ""
+        if (path.startsWith("http://") || path.startsWith("https://")) return path
+        val clean = if (path.startsWith("/")) path else "/$path"
+        return "${BuildConfig.STORE_URL}$clean"
+    }
+
+    fun uploadImage(bytes: ByteArray, filename: String, mimeType: String = "image/jpeg"): String {
+        val boundary = "----MoodBoundary${UUID.randomUUID().toString().replace("-", "")}"
+        val conn = (URL("${BuildConfig.STORE_URL}/api/admin/upload").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            doOutput = true
+            connectTimeout = 25000
+            readTimeout = 25000
+            setRequestProperty("Content-Type", "multipart/form-data; boundary=$boundary")
+        }
+
+        DataOutputStream(conn.outputStream).use { out ->
+            out.writeBytes("--$boundary\r\n")
+            out.writeBytes("Content-Disposition: form-data; name=\"file\"; filename=\"$filename\"\r\n")
+            out.writeBytes("Content-Type: $mimeType\r\n\r\n")
+            out.write(bytes)
+            out.writeBytes("\r\n--$boundary--\r\n")
+            out.flush()
+        }
+
+        val code = conn.responseCode
+        val text = (if (code in 200..299) conn.inputStream else conn.errorStream)
+            ?.bufferedReader()?.use { it.readText() } ?: ""
+        conn.disconnect()
+        val json = if (text.isNotEmpty()) JSONObject(text) else JSONObject()
+        if (code !in 200..299) {
+            throw RuntimeException(json.optString("error", "تعذر رفع الصورة ($code)"))
+        }
+        return json.getString("url")
+    }
+
+    fun fetchReleaseInfo(): JSONObject? {
+        val conn = (URL("${BuildConfig.STORE_URL}/api/app-release?app=admin&build=${BuildConfig.VERSION_CODE}").openConnection() as HttpURLConnection).apply {
+            connectTimeout = 9000
+            readTimeout = 9000
+        }
+        if (conn.responseCode != 200) {
+            conn.disconnect()
+            return null
+        }
+        val text = conn.inputStream.bufferedReader().use { it.readText() }
+        conn.disconnect()
+        return JSONObject(text)
+    }
 }

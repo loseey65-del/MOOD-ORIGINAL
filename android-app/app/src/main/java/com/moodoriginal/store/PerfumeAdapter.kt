@@ -8,6 +8,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 
 class PerfumeAdapter(
     private val currency: () -> String,
@@ -66,7 +67,13 @@ class PerfumeAdapter(
         holder.tvPerfumeEnglish.text = p.englishName
         holder.tvTagline.text = p.tagline
 
-        Glide.with(ctx).load(p.imageUrl).centerCrop().into(holder.ivPerfumeImage)
+        Glide.with(ctx)
+            .load(p.imageUrl)
+            .diskCacheStrategy(DiskCacheStrategy.ALL)
+            .placeholder(R.drawable.app_icon)
+            .error(R.drawable.royal_crest)
+            .centerCrop()
+            .into(holder.ivPerfumeImage)
 
         val price = if (size == "30ml") p.price30ml else p.price50ml
         holder.tvPrice.text = "$price $cur"

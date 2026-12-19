@@ -11,14 +11,27 @@ android {
         applicationId = "com.moodoriginal.store"
         minSdk = 24
         targetSdk = 34
-        versionCode = 4
-        versionName = "2.0.0"
+        versionCode = 6
+        versionName = "2.2.0"
 
         buildConfigField("String", "STORE_URL", "\"https://mood-original.vercel.app\"")
     }
 
+    signingConfigs {
+        create("moodSign") {
+            storeFile = file("mood-signing.jks")
+            storePassword = "mood2026pass"
+            keyAlias = "moodkey"
+            keyPassword = "mood2026pass"
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("moodSign")
+        }
         release {
+            signingConfig = signingConfigs.getByName("moodSign")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

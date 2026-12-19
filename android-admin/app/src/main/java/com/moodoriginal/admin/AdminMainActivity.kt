@@ -15,6 +15,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -54,6 +55,16 @@ class AdminMainActivity : AppCompatActivity() {
     private lateinit var customAdapter: AdminListAdapter
     private lateinit var perfumesAdapter: AdminListAdapter
     private lateinit var cmsEditor: AdminCmsEditor
+    private lateinit var mediaHelper: AdminMediaHelper
+    private lateinit var appUpdater: AppUpdater
+    private var pendingGalleryCallback: ((Uri) -> Unit)? = null
+
+    private val galleryLauncher =
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            val cb = pendingGalleryCallback
+            pendingGalleryCallback = null
+            if (uri != null && cb != null) cb(uri)
+        }
 
     private var currentSettings: JSONObject? = null
     private var rawOrders: JSONArray = JSONArray()
@@ -89,6 +100,12 @@ class AdminMainActivity : AppCompatActivity() {
         setupAdapters()
         setupLoginAndActions()
         checkExistingSession()
+        appUpdater.checkForUpdates(manualCheck = false)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        appUpdater.resumePendingInstallIfPermitted()
     }
 
     private fun bindViews() {
@@ -109,8 +126,15 @@ class AdminMainActivity : AppCompatActivity() {
         tvOrdersSummary = findViewById(R.id.tvOrdersSummary)
         tvCustomSummary = findViewById(R.id.tvCustomSummary)
 
+        mediaHelper = AdminMediaHelper(this) { callback ->
+            pendingGalleryCallback = callback
+            galleryLauncher.launch("image/*")
+        }
+        appUpdater = AppUpdater(this)
+
         cmsEditor = AdminCmsEditor(
             context = this,
+            mediaHelper = mediaHelper,
             chipsContainer = findViewById(R.id.cmsSectionChips),
             formContainer = findViewById(R.id.cmsFormContainer),
             onSettingsSaved = { saved -> currentSettings = saved }
@@ -667,7 +691,16 @@ class AdminMainActivity : AppCompatActivity() {
         val etConc = field("التركيز", existing?.optString("concentration") ?: "Extrait de Parfum 30%")
         val etLong = field("الثبات", existing?.optString("longevity") ?: "10 - 12 ساعة")
         val etSill = field("الفوحان", existing?.optString("sillage") ?: "فوحان قوي")
-        val etImg = field("رابط صورة العطر", existing?.optString("imageUrl") ?: "/images/hero-noir.jpg", InputType.TYPE_TEXT_VARIATION_URI)
+
+        var selectedImageUrl = existing?.optString("imageUrl") ?: "/images/hero-noir.jpg"
+        root.addView(
+            mediaHelper.createImagePickerWidget(
+                label = "صورة العطر (معاينة، رفع من المعرض، حفظ، أو إزالة)",
+                initialUrl = selectedImageUrl
+            ) { nextUrl ->
+                selectedImageUrl = nextUrl
+            }
+        )
 
         val cb30 = CheckBox(this).apply {
             text = "تفعيل حجم 30 مل"
@@ -712,7 +745,7 @@ class AdminMainActivity : AppCompatActivity() {
                 put("concentration", etConc.text.toString().trim())
                 put("longevity", etLong.text.toString().trim())
                 put("sillage", etSill.text.toString().trim())
-                put("imageUrl", etImg.text.toString().trim().ifEmpty { "/images/hero-noir.jpg" })
+                put("imageUrl", selectedImageUrl.trim().ifEmpty { "/images/hero-noir.jpg" })
                 put("available30ml", cb30.isChecked)
                 put("available50ml", cb50.isChecked)
                 put("inStock", cbStock.isChecked)
@@ -732,6 +765,10 @@ class AdminMainActivity : AppCompatActivity() {
         scroll.addView(root)
         sheet.setContentView(scroll)
         sheet.show()
+    }
+
+    fun triggerManualUpdateCheck() {
+        appUpdater.checkForUpdates(manualCheck = true)
     }
 
     private fun saveAllCmsChanges() {

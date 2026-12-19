@@ -51,6 +51,7 @@ export interface TestimonialItem {
   perfumeName: string;
   rating: number;
   comment: string;
+  imageUrl?: string;
 }
 
 export interface FaqItem {
@@ -157,6 +158,10 @@ export interface SiteSettings {
   appReleaseNotes: string;
   appForceUpdateBanner: boolean;
   appIconUrl: string;
+  adminAppVersion: string;
+  adminAppBuildNumber: number;
+  adminAppApkUrl: string;
+  adminAppReleaseNotes: string;
 }
 
 export type CustomRequestStatus =

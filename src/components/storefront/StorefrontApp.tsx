@@ -625,6 +625,7 @@ export function StorefrontApp({
                         src={perfume.imageUrl || '/images/hero-noir.jpg'}
                         alt={perfume.name}
                         loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                       />
                       <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-espresso/80 via-espresso/20 to-transparent flex items-center justify-between opacity-95">
@@ -873,8 +874,19 @@ export function StorefrontApp({
                 key={rev.id}
                 className="rounded-3xl bg-cream/65 border border-sand p-6 flex flex-col justify-between space-y-4"
               >
-                <div>
-                  <div className="flex items-center gap-1 mb-3">
+                <div className="space-y-3">
+                  {rev.imageUrl && (
+                    <div className="w-full aspect-[16/10] rounded-2xl overflow-hidden border border-sand bg-ivory">
+                      <img
+                        src={rev.imageUrl}
+                        alt={rev.perfumeName || rev.name}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <div className="flex items-center gap-1">
                     {Array.from({ length: Math.max(1, Math.min(5, rev.rating)) }).map(
                       (_, idx) => (
                         <Star
